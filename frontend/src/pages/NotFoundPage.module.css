@@ -1,0 +1,56 @@
+/* NotFoundPage.module.css */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: center;
+  padding-block: var(--space-20);
+}
+
+.code {
+  font-size: 6rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-neutral-200);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-tight);
+  user-select: none;
+}
+
+.heading {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.message {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  max-width: 36ch;
+  line-height: var(--line-height-relaxed);
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-on-brand);
+  background-color: var(--color-action-primary);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-default);
+}
+
+.homeLink:hover {
+  background-color: var(--color-action-primary-hover);
+  color: var(--color-text-on-brand);
+}
+
+@media (max-width: 639px) {
+  .code { font-size: 4rem; }
+  .heading { font-size: var(--font-size-xl); }
+}

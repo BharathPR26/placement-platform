@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Design Tokens — AI Campus Placement Intelligence Platform
+   ADG 12: clean, professional, startup style, few colors, minimal animation.
+   All tokens are CSS custom properties consumed by every other stylesheet.
+   ========================================================================== */
+
+:root {
+  /* ── Colour palette ──────────────────────────────────────────────────── */
+
+  /* Brand — a confident indigo-blue. Used for CTAs, links and accents. */
+  --color-brand-50:  #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;   /* primary action */
+  --color-brand-600: #4f46e5;   /* hover / active  */
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  /* Neutral — cool-grey scale for text, borders and surfaces */
+  --color-neutral-0:   #ffffff;
+  --color-neutral-50:  #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+
+  /* Semantic — status colours kept to a minimum */
+  --color-success-50:  #f0fdf4;
+  --color-success-500: #22c55e;
+  --color-success-700: #15803d;
+
+  --color-warning-50:  #fffbeb;
+  --color-warning-500: #f59e0b;
+  --color-warning-700: #b45309;
+
+  --color-danger-50:  #fff1f2;
+  --color-danger-500: #f43f5e;
+  --color-danger-700: #be123c;
+
+  --color-info-50:  #eff6ff;
+  --color-info-500: #3b82f6;
+  --color-info-700: #1d4ed8;
+
+  /* ── Semantic aliases (use these in components, not raw palette) ───── */
+  --color-bg-page:          var(--color-neutral-50);
+  --color-bg-surface:       var(--color-neutral-0);
+  --color-bg-elevated:      var(--color-neutral-0);
+  --color-bg-subtle:        var(--color-neutral-100);
+  --color-bg-muted:         var(--color-neutral-200);
+
+  --color-border:           var(--color-neutral-200);
+  --color-border-strong:    var(--color-neutral-300);
+  --color-border-focus:     var(--color-brand-500);
+
+  --color-text-primary:     var(--color-neutral-900);
+  --color-text-secondary:   var(--color-neutral-600);
+  --color-text-muted:       var(--color-neutral-400);
+  --color-text-on-brand:    var(--color-neutral-0);
+  --color-text-link:        var(--color-brand-600);
+  --color-text-link-hover:  var(--color-brand-700);
+
+  --color-action-primary:        var(--color-brand-500);
+  --color-action-primary-hover:  var(--color-brand-600);
+  --color-action-primary-active: var(--color-brand-700);
+
+  /* ── Spacing scale (4 px base unit) ─────────────────────────────────── */
+  --space-0:  0;
+  --space-1:  0.25rem;   /*  4 px */
+  --space-2:  0.5rem;    /*  8 px */
+  --space-3:  0.75rem;   /* 12 px */
+  --space-4:  1rem;      /* 16 px */
+  --space-5:  1.25rem;   /* 20 px */
+  --space-6:  1.5rem;    /* 24 px */
+  --space-8:  2rem;      /* 32 px */
+  --space-10: 2.5rem;    /* 40 px */
+  --space-12: 3rem;      /* 48 px */
+  --space-16: 4rem;      /* 64 px */
+  --space-20: 5rem;      /* 80 px */
+  --space-24: 6rem;      /* 96 px */
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --font-family-base:    'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+                         'Segoe UI', Roboto, sans-serif;
+  --font-family-mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code',
+                         ui-monospace, monospace;
+
+  --font-size-xs:   0.75rem;    /* 12 px */
+  --font-size-sm:   0.875rem;   /* 14 px */
+  --font-size-base: 1rem;       /* 16 px */
+  --font-size-lg:   1.125rem;   /* 18 px */
+  --font-size-xl:   1.25rem;    /* 20 px */
+  --font-size-2xl:  1.5rem;     /* 24 px */
+  --font-size-3xl:  1.875rem;   /* 30 px */
+  --font-size-4xl:  2.25rem;    /* 36 px */
+
+  --font-weight-normal:   400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+
+  --line-height-tight:  1.25;
+  --line-height-snug:   1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed:1.625;
+
+  --letter-spacing-tight:  -0.025em;
+  --letter-spacing-normal:  0;
+  --letter-spacing-wide:    0.025em;
+
+  /* ── Border radius ───────────────────────────────────────────────────── */
+  --radius-sm:  0.25rem;   /*  4 px */
+  --radius-md:  0.5rem;    /*  8 px */
+  --radius-lg:  0.75rem;   /* 12 px */
+  --radius-xl:  1rem;      /* 16 px */
+  --radius-2xl: 1.5rem;    /* 24 px */
+  --radius-full: 9999px;
+
+  /* ── Shadows ─────────────────────────────────────────────────────────── */
+  --shadow-xs:  0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm:  0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-md:  0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg:  0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-xl:  0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+
+  /* ── Transitions (minimal animation per ADG 12) ──────────────────────── */
+  --duration-fast:   150ms;
+  --duration-normal: 200ms;
+  --duration-slow:   300ms;
+  --easing-default:  cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --layout-max-width:    1280px;
+  --layout-content-gap:  var(--space-6);
+  --header-height:       64px;
+  --footer-height:       auto;
+
+  /* Responsive breakpoints (reference only — use in JS or media queries) */
+  /* mobile-first: mobile < 640, tablet 640–1023, desktop 1024+ */
+}

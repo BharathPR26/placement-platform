@@ -1,0 +1,33 @@
+/* AppLayout.module.css */
+
+/* Full-viewport column so the footer sticks to the bottom */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;        /* dynamic viewport height for mobile browsers */
+}
+
+/* Main area grows to fill available space */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Vertical padding inside the content column */
+.contentWrapper {
+  padding-block: var(--space-8);
+  flex: 1;
+}
+
+@media (min-width: 640px) {
+  .contentWrapper {
+    padding-block: var(--space-10);
+  }
+}
+
+@media (min-width: 1024px) {
+  .contentWrapper {
+    padding-block: var(--space-12);
+  }
+}
