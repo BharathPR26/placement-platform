@@ -11,9 +11,11 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:db": "cross-env RUN_DB_TESTS=true node --experimental-vm-modules node_modules/jest/bin/jest.js tests/db"
+    "test:db": "cross-env RUN_DB_TESTS=true node --experimental-vm-modules node_modules/jest/bin/jest.js tests/db",
+    "bootstrap:admin": "node src/utils/bootstrapAdmin.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
