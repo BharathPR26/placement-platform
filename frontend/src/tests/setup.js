@@ -1,8 +1,9 @@
 /**
- * Vitest setup — src/tests/setup.js
+ * Vitest setup — src/tests/setup.js (Sprint 2)
  *
- * Runs before every test file. Add global mocks and polyfills here.
+ * Runs before every test file.
  */
+import '@testing-library/jest-dom';
 
 // jsdom doesn't implement matchMedia; mock it so layout code doesn't throw.
 Object.defineProperty(window, 'matchMedia', {

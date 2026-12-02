@@ -1,5 +1,5 @@
 /**
- * Footer component — src/components/Footer/Footer.jsx
+ * Footer component — src/components/Footer/Footer.jsx (Sprint 2)
  */
 import styles from './Footer.module.css';
 
@@ -13,7 +13,7 @@ export default function Footer() {
           &copy; {YEAR} PlaceIQ &mdash; AI Campus Placement Intelligence Platform
         </p>
         <p className={styles.note}>
-          Version 1 &middot; Sprint 1
+          Version 1 &middot; Sprint 2
         </p>
       </div>
     </footer>
