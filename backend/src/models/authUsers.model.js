@@ -21,7 +21,11 @@ export async function setUserRole(userId, role) {
   return unwrap(await supabaseAdmin.auth.admin.updateUserById(userId, { app_metadata: { role } }));
 }
 
-/** Creates an already-confirmed account (used by the first-admin bootstrap). */
+/**
+ * Creates an already-confirmed account (used by the first-admin bootstrap and
+ * local development student registration when Supabase public signUp cannot send
+ * confirmation emails to demo domains).
+ */
 export async function createConfirmedUser({ email, password, role }) {
   const data = await unwrap(
     await supabaseAdmin.auth.admin.createUser({

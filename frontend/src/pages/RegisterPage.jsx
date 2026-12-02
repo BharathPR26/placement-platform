@@ -112,7 +112,8 @@ export default function RegisterPage() {
           </p>
           <p className={styles.successBody}>
             Check your email and click the confirmation link to activate your
-            account, then log in.
+            account, then log in. (In local development mode, your demo account
+            is activated immediately and ready to log in.)
           </p>
           <Link to="/login" className={styles.btnPrimary} style={{ marginTop: 'var(--space-2)', textAlign: 'center' }}>
             Log in
