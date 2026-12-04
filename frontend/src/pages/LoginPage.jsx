@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { BrandMark, homeFor } from '../components/WorkspaceShell.jsx';
 import FormField from '../components/FormField/FormField.jsx';
 import { formatError } from '../utils/formatError.js';
 import { ApiError } from '../services/apiClient.js';
@@ -30,7 +31,7 @@ export default function LoginPage() {
 
   // Where to go after a successful login
   const params  = new URLSearchParams(location.search);
-  const nextUrl = params.get('next') || '/account';
+  const nextUrl = params.get('next');
 
   function clearErrors() {
     setEmailErr(null);
@@ -53,8 +54,8 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      await login(email.trim().toLowerCase(), password);
-      navigate(nextUrl, { replace: true });
+      const identity = await login(email.trim().toLowerCase(), password);
+      navigate(nextUrl?.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : homeFor(identity.role), { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.code === 'VALIDATION_ERROR' && err.details) {
         err.details.forEach((d) => {
@@ -71,12 +72,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.loginFrame}>
+      <aside className={styles.loginIntro}>
+        <span className={styles.introBrand}><BrandMark/>PlaceIQ</span>
+        <h2>Your placement <br/>workspace.</h2>
+        <p>Explore company requirements, understand your readiness score and plan what to practise next.</p>
+        <div className={styles.campus} aria-hidden="true"><i/><i/><i/><i/><i/></div>
+      </aside>
       <div className={styles.card}>
         <div className={styles.cardHeader}>
           <h1 className={styles.heading}>Log in to PlaceIQ</h1>
           <p className={styles.sub}>
-            New here?{' '}
+            Students and staff use their college account. New student?{' '}
             <Link to="/register" className={styles.link}>Create an account</Link>
           </p>
         </div>

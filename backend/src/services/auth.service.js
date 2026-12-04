@@ -148,7 +148,7 @@ export async function authenticateToken(token) {
 function assertAllowedEmailDomain(email) {
   const domain = email.split('@')[1];
   if (!env.ALLOWED_EMAIL_DOMAINS.includes(domain)) {
-    throw new AppError('EMAIL_DOMAIN_NOT_ALLOWED', 'Use your official college email address');
+    throw new AppError('EMAIL_DOMAIN_NOT_ALLOWED', 'This email domain is not enabled for student registration');
   }
 }
 

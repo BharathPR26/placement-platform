@@ -10,7 +10,7 @@ const defaults = {
   SUPABASE_URL: 'https://example-project.supabase.co',
   SUPABASE_ANON_KEY: 'test-anon-key',
   SUPABASE_SERVICE_ROLE_KEY: 'test-service-role-key',
-  ALLOWED_EMAIL_DOMAINS: 'demo.college.edu',
+  ALLOWED_EMAIL_DOMAINS: 'demo.college.edu,gmail.com',
 };
 
 for (const [key, value] of Object.entries(defaults)) {

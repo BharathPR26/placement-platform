@@ -8,16 +8,16 @@
   /* ── Colour palette ──────────────────────────────────────────────────── */
 
   /* Brand — a confident indigo-blue. Used for CTAs, links and accents. */
-  --color-brand-50:  #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;   /* primary action */
-  --color-brand-600: #4f46e5;   /* hover / active  */
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
+  --color-brand-50:  #eff6ff;
+  --color-brand-100: #e1edff;
+  --color-brand-200: #cadfff;
+  --color-brand-300: #9bc2f6;
+  --color-brand-400: #5996e6;
+  --color-brand-500: #2266c9;   /* primary action */
+  --color-brand-600: #1956af;   /* hover / active  */
+  --color-brand-700: #16478f;
+  --color-brand-800: #173e72;
+  --color-brand-900: #112f55;
 
   /* Neutral — cool-grey scale for text, borders and surfaces */
   --color-neutral-0:   #ffffff;

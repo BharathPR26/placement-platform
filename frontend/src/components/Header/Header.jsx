@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.jsx';
+import {BrandMark} from '../WorkspaceShell.jsx';
 import styles from './Header.module.css';
 
 /** Role → readable label */
@@ -46,7 +47,7 @@ export default function Header() {
       <div className={`container ${styles.inner}`}>
         {/* Logo */}
         <Link to="/" className={styles.logo} aria-label="PlaceIQ home" onClick={closeMenu}>
-          <span className={styles.logoMark} aria-hidden="true">IQ</span>
+          <span className={styles.logoMark} aria-hidden="true"><BrandMark/></span>
           <span className={styles.logoText}>PlaceIQ</span>
         </Link>
 

@@ -51,9 +51,9 @@ export default function ProfilePage() {
   return <section>
     <h1>Student profile</h1><p role="status">{status || (!profile && 'Loading profile…')}</p>
     {profile && <>
-      <h2>{profile.full_name}</h2><p>{profile.usn} · {profile.department} · Batch {profile.batch_year}</p>
-      <dl>{Object.entries(profile.academics || {}).map(([key,value]) => <div key={key}><dt>{label(key)}</dt><dd>{value}</dd></div>)}</dl>
-      <p>Profile completion <strong>{profile.profile_completion.score}%</strong></p>
+      <section className="panel"><h2>{profile.full_name}</h2><p>{profile.usn} · {profile.department} · Batch {profile.batch_year}</p>
+      <dl className="record-fields">{Object.entries(profile.academics || {}).map(([key,value]) => <div key={key}><dt>{label(key)}</dt><dd>{value}</dd></div>)}</dl>
+      <p>Profile completion <strong>{profile.profile_completion.score}%</strong></p></section>
       <form onSubmit={e=>{e.preventDefault();const body={...draft,career_interests:draft.career_interests.map(v=>v.trim()).filter(Boolean),
         projects:draft.projects.map(p=>({...p,tech_stack:p.tech_stack.map(v=>v.trim()).filter(Boolean)}))};
         run(async()=>accept((await api.put('/profile/me',body)).data),'Profile saved');}}>

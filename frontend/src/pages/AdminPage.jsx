@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import api from '../services/apiClient.js';
 const tabs={'college-records':'College records',companies:'Companies',users:'Staff users'};
@@ -42,6 +42,22 @@ function StudentProfile({id}){
   </article>;
 }
 
+function ProfileDialog({record,onClose}){
+  const dialogRef=useRef(null);
+  useEffect(()=>{
+    const dialog=dialogRef.current;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  return <dialog ref={dialogRef} aria-labelledby="profile-title" className="student-profile-dialog"
+    onCancel={e=>{e.preventDefault();onClose();}}>
+    <header><h2 id="profile-title">{record.full_name} · Student profile</h2>
+      <button type="button" onClick={onClose}>Close profile</button></header>
+    {record.student_id ? <StudentProfile id={record.student_id}/> :
+      <p role="alert">The server did not return the student ID. Restart the backend and refresh the roster.</p>}
+  </dialog>;
+}
+
 export function DepartmentRecords(){
   const { user } = useAuth();
   return <AdminPage department={user.department}/>;
@@ -75,9 +91,9 @@ export default function AdminPage({department}){
     {result?<>{tab==='college-records' ? <div style={{overflowX:'auto'}}><table><thead><tr>
       {['Student','USN','Department','Email','Batch','Semester','CGPA','10th marks','12th marks','Backlogs','Account'].map(h=><th key={h}>{h}</th>)}
       </tr></thead><tbody>{result.data.map(r=><tr key={r.id}>
-        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r.student_id)}>View profile</button>:'Unclaimed'}</td>
+        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r)}>View profile</button>:'Unclaimed'}</td>
       </tr>)}</tbody></table></div> : <ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?[r.role.replace('_',' '),r.department].filter(Boolean).join(' / '):r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
     {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>}{!result.data.length&&<p>No records.</p>}
-    {tab==='college-records' && selected && <><button onClick={()=>setSelected(null)}>Close profile</button><StudentProfile key={selected} id={selected}/></>}
+    {tab==='college-records' && selected && <ProfileDialog record={selected} onClose={()=>setSelected(null)}/>}
     {result.meta.total>20&&<nav><button disabled={page===1} onClick={()=>{setSelected(null);setPage(page-1);}}>Previous</button><button disabled={page*20>=result.meta.total} onClick={()=>{setSelected(null);setPage(page+1);}}>Next</button></nav>}</>:<p>Loading list…</p>}</section>;
 }

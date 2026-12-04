@@ -43,6 +43,13 @@ describe('POST /api/auth/register', () => {
   };
 
   describe('success', () => {
+    test('accepts a Gmail address matching the college record', async () => {
+      const gmailRecord = fake.addCollegeRecord({ email: 'student.test@gmail.com' });
+      const res = await register(payload(gmailRecord, { email: ' Student.Test@Gmail.com ' }));
+      expect(res.status).toBe(201);
+      expect(res.body.data.email).toBe(gmailRecord.email);
+    });
+
     test('creates the account, student row, academic snapshot and claim', async () => {
       const res = await register(payload(record));
 
@@ -115,7 +122,7 @@ describe('POST /api/auth/register', () => {
 
   describe('rejections', () => {
     test('email domain not allowed -> 400 EMAIL_DOMAIN_NOT_ALLOWED', async () => {
-      const res = await register(payload(record, { email: 'aarav@gmail.com' }));
+      const res = await register(payload(record, { email: 'aarav@unlisted.example' }));
       expect(res.status).toBe(400);
       expect(res.body.error.code).toBe('EMAIL_DOMAIN_NOT_ALLOWED');
       expectNothingLeftBehind();

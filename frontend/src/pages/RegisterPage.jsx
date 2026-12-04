@@ -135,11 +135,7 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {globalError && (
-          <div className={styles.globalError} role="alert" aria-live="assertive">
-            {globalError}
-          </div>
-        )}
+
 
         <form onSubmit={handleSubmit} noValidate className={styles.form}>
           <FormField
@@ -162,7 +158,9 @@ export default function RegisterPage() {
             value={fields.email}
             onChange={set('email')}
             error={errors.email}
-            hint="Must be your official college email domain"
+            hint={fields.email.trim().toLowerCase().endsWith('@demo.college.edu')
+              ? 'Demo records use sample addresses. Ask the college admin to put an inbox you can open on your record so you can confirm your account.'
+              : 'Use the email listed against your USN in the college records.'}
             inputProps={{ required: true, inputMode: 'email' }}
           />
 
@@ -225,6 +223,11 @@ export default function RegisterPage() {
             </button>
           </div>
 
+        {globalError && (
+          <div className={styles.globalError} role="alert" aria-live="assertive">
+            {globalError}
+          </div>
+        )}
           <button
             type="submit"
             className={styles.submitBtn}

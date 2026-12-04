@@ -1,13 +1,15 @@
 import { useEffect,useState } from 'react';
 import { Link,useParams } from 'react-router-dom';
 import api from '../services/apiClient.js';
+import ScoreRing from '../components/ScoreRing.jsx';
 import Roadmap from '../components/Roadmap.jsx';
 export function Result({row}) {
-  return <article><h2>{row.score}/100 · {row.label.replaceAll('_',' ')}</h2><p>{row.company.name} · {row.model_version}</p>
-    <p>Readiness estimate from a model trained on synthetic data.</p>
-    {Object.entries(row.factors).map(([direction,factors])=><section key={direction}><h3>{direction==='positive'?'Strengths':'Factors lowering the score'}</h3>
-      <ul>{factors.map(f=><li key={f.feature}>{f.label} ({(100*f.impact).toFixed(1)} points)</li>)}</ul></section>)}
-    <h3>Gaps</h3>{row.gaps.length===0?<p>All listed requirements met.</p>:<ul>{row.gaps.map(g=><li key={g.skill_id||g.gap_type}>{g.label} · {g.actual_value} / {g.required_value}</li>)}</ul>}
+  return <article className="report"><header className="report-head"><ScoreRing score={row.score} label="Readiness score"/><div><h2>{row.company.name}</h2><span className="status-pill">{row.label.replaceAll('_',' ')}</span><p>Model {row.model_version} · Trained on synthetic data</p></div></header>
+    <nav className="report-jumps" aria-label="Report sections"><a href="#score-breakdown">Score breakdown</a><a href="#skill-gaps">Skill gaps</a>{row.roadmap&&<a href="#learning-roadmap">Learning roadmap</a>}</nav>
+    <h2 id="score-breakdown">Score breakdown</h2><div className="overview-panels">
+    {Object.entries(row.factors).map(([direction,factors])=><section className="panel" key={direction}><h3>{direction==='positive'?'Strengths':'Factors lowering the score'}</h3>
+      <dl className="record-fields">{factors.map(f=><div key={f.feature}><dt>{f.label}</dt><dd>{(100*f.impact).toFixed(1)} pts</dd></div>)}</dl>{!factors.length&&<p>No factors reported.</p>}</section>)}</div>
+    <section className="panel"><h2 id="skill-gaps">Skill and requirement gaps</h2>{row.gaps.length===0?<p>All listed requirements met.</p>:<table><thead><tr><th>Requirement</th><th>Your profile</th><th>Target</th></tr></thead><tbody>{row.gaps.map(g=><tr key={g.skill_id||g.gap_type}><td>{g.label}</td><td>{g.actual_value}</td><td>{g.required_value}</td></tr>)}</tbody></table>}</section>
     <Roadmap value={row.roadmap}/></article>;
 }
 export default function PredictionPage(){

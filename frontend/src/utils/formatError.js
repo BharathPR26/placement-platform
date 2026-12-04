@@ -9,7 +9,7 @@ import { ApiError } from '../services/apiClient.js';
 /** Code → user-facing message map. */
 const CODE_MESSAGES = {
   EMAIL_DOMAIN_NOT_ALLOWED:
-    'Please use your official college email.',
+    'This email domain is not enabled for registration. Contact your placement office.',
   COLLEGE_RECORD_NOT_FOUND:
     'We could not find a college record matching this USN and email. ' +
     'Check both, or contact your placement office.',
