@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { authenticate } from '../middlewares/authenticate.js';
+import { authorize } from '../middlewares/authorize.js';
+import { validate } from '../middlewares/validate.js';
+import { idParam } from '../validators/common.js';
+import { predictBody,historyQuery } from '../validators/prediction.validators.js';
+import * as c from '../controllers/prediction.controller.js';
+const router=Router();
+const student=[authenticate,authorize('student')];
+router.post('/predictions/:id/roadmap',...student,validate({params:idParam}),c.regenerate);
+router.post('/predict',...student,validate({body:predictBody}),c.predict);
+router.get('/predictions/history',...student,validate({query:historyQuery}),c.history);
+router.get('/predictions/:id',...student,validate({params:idParam}),c.detail);
+export default router;

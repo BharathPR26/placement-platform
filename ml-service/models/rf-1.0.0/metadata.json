@@ -1,0 +1,50 @@
+{
+  "model_version": "rf-1.0.0",
+  "training_date": "2026-12-03T08:36:04.509466+00:00",
+  "synthetic": true,
+  "seed": 42,
+  "training_rows": 16000,
+  "test_rows": 4000,
+  "features": [
+    "cgpa",
+    "tenth_marks",
+    "twelfth_marks",
+    "backlog_count",
+    "project_count",
+    "internship_count",
+    "certificate_count",
+    "achievement_count",
+    "communication_level",
+    "required_skill_match_ratio",
+    "preferred_skill_match_ratio",
+    "company_min_cgpa",
+    "company_min_tenth",
+    "company_min_twelfth",
+    "company_max_backlogs",
+    "company_min_communication",
+    "company_min_projects",
+    "company_min_internships",
+    "company_min_certificates",
+    "cgpa_margin",
+    "communication_margin"
+  ],
+  "metrics": {
+    "accuracy": 0.868,
+    "f1": 0.8140845070422535,
+    "roc_auc": 0.9451558986407116
+  },
+  "generator_weights": {
+    "required_skills": 0.3,
+    "preferred_skills": 0.1,
+    "cgpa": 0.16,
+    "school": 0.08,
+    "communication": 0.12,
+    "projects": 0.09,
+    "internships": 0.05,
+    "certificates": 0.04,
+    "backlogs": 0.04,
+    "achievements": 0.02
+  },
+  "generator": "See training/generate_synthetic_data.py. Weighted sum plus uniform noise [-0.07,0.07], threshold 0.60.",
+  "sklearn_version": "1.6.1"
+}

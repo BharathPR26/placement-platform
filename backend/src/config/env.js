@@ -40,8 +40,8 @@ const envSchema = z
       .refine((list) => list.length > 0, 'ALLOWED_EMAIL_DOMAINS must contain at least one domain'),
 
     // ML service (internal). Required from Sprint 4.
-    ML_SERVICE_URL: optional(z.string().url()),
-    ML_INTERNAL_KEY: optional(z.string().min(16, 'ML_INTERNAL_KEY must be at least 16 characters')),
+    ML_SERVICE_URL: z.string().url(),
+    ML_INTERNAL_KEY: z.string().min(16, 'ML_INTERNAL_KEY must be at least 16 characters'),
 
     // Gemini (explanation and roadmap only). Required from Sprint 6.
     GEMINI_API_KEY: optional(z.string().min(1)),

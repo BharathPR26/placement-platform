@@ -2,6 +2,8 @@
 
 *Consolidated ADG v1.1, SDD v1.1 and Sprint Plan v1.1. Status: awaiting approval. No application code has been written.*
 
+**Implementation revision 1.1.1.** ADG 10 assigns score and label to the ML service. SDD 8.1, 9.1, 12.6, 12.9 and 13 reflect the additive internal label field.
+
 ## 0. How to Read This Set
 
 This set replaces the earlier SDD, ADG and sprint template. The PRD is unchanged and remains the non-technical statement of product intent.
@@ -288,7 +290,7 @@ The earlier wording that student data never leaves the system conflicted with us
 
 ### SDD 8. Business Rules and Formulas
 
-**8.1 Labels.** Derived from the ML score by the backend using config values.
+**8.1 Labels.** The ML service applies the frozen thresholds to its rounded score. Express stores the returned label.
 
 | Score | Label | Stored value |
 | --- | --- | --- |
@@ -317,7 +319,7 @@ The earlier wording that student data never leaves the system conflicted with us
 
 ### SDD 9. ML Design
 
-**9.1 Service contract (internal).** `GET /health`, `GET /model/info` and `POST /predict`. Every call needs the `X-Internal-Key` header. The request holds only the numeric feature vector, with no personal data. The response holds `probability`, `score`, `model_version` and `factors`. The backend applies the label thresholds.
+**9.1 Service contract (internal).** `GET /health`, `GET /model/info` and `POST /predict`. Every call needs the `X-Internal-Key` header. The request holds only the numeric feature vector, with no personal data. The response holds `probability`, `score`, `model_version` and `factors`. The ML service applies the label thresholds and returns the label.
 
 **9.2 Training data.** No real placement outcomes exist, so Version 1 trains on a synthetic dataset.
 
@@ -718,7 +720,7 @@ Uploads follow SDD 8.7 (PDF, JPG or PNG, up to 5 MB, validated by MIME type and 
 1. Confirm the company is active and `communication_level` is set.
 2. Build the 21-feature vector from the student's current data and the company requirements.
 3. Compute `input_hash`. If the latest prediction for this student and company has the same hash and `force` is false, return it with `reused` true and status 200.
-4. Otherwise call the ML service, derive the label from the score, compute gaps (SDD 8.4) and save the prediction and gaps.
+4. Otherwise call the ML service, use the returned label, compute gaps (SDD 8.4) and save the prediction and gaps.
 5. Build the anonymized payload, call Gemini or the fallback, validate, and save the roadmap.
 6. Return status 201 with: `id`, `company`, `score`, `label`, `probability`, `model_version`, `factors` (`positive` and `negative` lists), `gaps`, `roadmap` (`explanation`, `roadmap`, `interview_tips`, `learning_priorities`, `source`), `reused` and `created_at`.
 
@@ -761,7 +763,7 @@ In Sprint 5 the `roadmap` field is null. It is populated from Sprint 6 onward.
 | --- | --- | --- |
 | GET | `/health` | Liveness and loaded model version |
 | GET | `/model/info` | Model version, training date, metrics, feature list |
-| POST | `/predict` | Body holds the 21 named features. Returns `probability`, `score`, `model_version` and `factors` (each with `feature`, `label`, `impact`, `direction`) |
+| POST | `/predict` | Body holds the 21 named features. Returns `probability`, `score`, `label`, `model_version` and `factors` (each with `feature`, `label`, `impact`, `direction`) |
 
 **12.10 Mapping from the earlier documents**
 
@@ -786,7 +788,7 @@ In Sprint 5 the `roadmap` field is null. It is populated from Sprint 6 onward.
 3. Student confirms the email and logs in.
 4. Student completes editable profile fields (`PUT /api/profile/me`) and uploads certificates.
 5. Student selects a company and requests a prediction (`POST /api/predict`).
-6. The backend builds features, the ML service scores them, the backend derives the label and gaps and saves the result.
+6. The backend builds features, the ML service scores them, the backend computes gaps and saves the result.
 7. The backend sends the anonymized payload to Gemini (or uses the fallback) and saves the roadmap.
 8. Student sees score, label, factors, gaps and roadmap, and later sees the same saved result until the input changes.
 9. TPO views analytics and weak-student lists.

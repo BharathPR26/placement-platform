@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import {authenticate} from '../middlewares/authenticate.js';
+import {authorize} from '../middlewares/authorize.js';
+import {validate} from '../middlewares/validate.js';
+import {csvUpload} from '../middlewares/csvUpload.js';
+import {idParam,paginationQuery} from '../validators/common.js';
+import {staffBody,companyBody} from '../validators/admin.validators.js';
+import * as c from '../controllers/admin.controller.js';
+const router=Router();
+router.use(authenticate,authorize('admin'));
+for(const name of ['college-records','companies','users'])router.get('/'+name,validate({query:paginationQuery}),c.list(name));
+router.post('/college-records/import',csvUpload,c.importRecords);
+router.post('/companies',validate({body:companyBody}),c.writeCompany);
+router.put('/companies/:id',validate({params:idParam,body:companyBody}),c.writeCompany);
+router.post('/users',validate({body:staffBody}),c.staff);
+export default router;

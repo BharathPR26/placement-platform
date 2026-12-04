@@ -1,6 +1,8 @@
 import { parseEnv, EnvValidationError } from '../src/config/env.js';
 
 const valid = {
+  ML_INTERNAL_KEY: process.env.ML_INTERNAL_KEY,
+  ML_SERVICE_URL: 'http://localhost:8000',
   CORS_ORIGIN: 'http://localhost:5173, https://placement.example.edu',
   SUPABASE_URL: 'https://abc.supabase.co',
   SUPABASE_ANON_KEY: 'anon',
@@ -29,10 +31,9 @@ describe('parseEnv', () => {
     expect(env.ALLOWED_EMAIL_DOMAINS).toEqual(['college.edu', 'demo.college.edu']);
   });
 
-  test('ML and Gemini settings are optional until their sprints', () => {
-    const env = parseEnv({ ...valid, ML_SERVICE_URL: '', ML_INTERNAL_KEY: '', GEMINI_API_KEY: '' });
-    expect(env.ML_SERVICE_URL).toBeUndefined();
-    expect(env.ML_INTERNAL_KEY).toBeUndefined();
+  test('ML settings are required and Gemini is optional', () => {
+    expect(()=>parseEnv({...valid,ML_SERVICE_URL:'',ML_INTERNAL_KEY:''})).toThrow(EnvValidationError);
+    const env=parseEnv({...valid,GEMINI_API_KEY:''});
     expect(env.GEMINI_API_KEY).toBeUndefined();
   });
 

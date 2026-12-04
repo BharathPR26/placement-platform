@@ -35,7 +35,7 @@ describe('POST /api/auth/register (development mode)', () => {
     });
   });
 
-  test('creates a confirmed student account via Admin API and allows immediate login', async () => {
+  test('creates a student and requires confirmation before login in development', async () => {
     const res = await register({
       usn: record.usn,
       email: record.email,
@@ -53,13 +53,12 @@ describe('POST /api/auth/register (development mode)', () => {
     });
 
     const authUser = fake.userByEmail('nikhil.rao@demo.college.edu');
-    expect(authUser.confirmed).toBe(true);
+    expect(authUser.confirmed).toBe(false);
     expect(authUser.app_metadata.role).toBe('student');
 
     const loginRes = await login({ email: record.email, password: 'StrongPass1' });
-    expect(loginRes.status).toBe(200);
-    expect(loginRes.body.data.access_token).toBeTruthy();
-    expect(loginRes.body.data.user.role).toBe('student');
+    expect(loginRes.status).toBe(403);
+    expect(loginRes.body.error.code).toBe('EMAIL_NOT_CONFIRMED');
   });
 
   test('rejects an email already registered in Auth with 409 EMAIL_ALREADY_REGISTERED', async () => {

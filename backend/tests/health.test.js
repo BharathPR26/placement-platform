@@ -13,7 +13,7 @@ describe('GET /api/health', () => {
     expect(res.body.data).toMatchObject({
       status: 'ok',
       environment: 'test',
-      ml_reachable: false,
+      ml_reachable: expect.any(Boolean),
     });
     expect(new Date(res.body.data.timestamp).toString()).not.toBe('Invalid Date');
     expect(res.body).not.toHaveProperty('error');

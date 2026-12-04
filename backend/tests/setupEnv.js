@@ -1,6 +1,9 @@
 // Runs before every test file. Provides a complete, valid environment so tests never
 // depend on a developer's local .env. Existing values are not overridden.
+import {randomUUID} from 'node:crypto';
 const defaults = {
+  ML_SERVICE_URL: 'http://127.0.0.1:1',
+  ML_INTERNAL_KEY: randomUUID(),
   NODE_ENV: 'test',
   PORT: '4000',
   CORS_ORIGIN: 'http://localhost:5173',

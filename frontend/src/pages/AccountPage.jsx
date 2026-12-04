@@ -7,7 +7,7 @@
  * Real dashboards arrive in later sprints.
  */
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import styles from './AccountPage.module.css';
 
@@ -44,12 +44,14 @@ export default function AccountPage() {
         </div>
 
         <hr className={styles.divider} />
+        <Link to="/companies">Browse companies</Link>
+        {user.role==='admin' && <Link to="/admin">Administration</Link>}
+        {user.role === 'student' && <Link to="/profile">Edit profile and certificates</Link>}
 
         {/* Sprint placeholder notice */}
         <div className={styles.notice} role="note">
           <p>
-            Your dashboard arrives in a later sprint. For now, your account is active and
-            ready.
+            <Link to={user.role==='student'?'/dashboard':'/tpo'}>Open dashboard</Link>
           </p>
         </div>
 

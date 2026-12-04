@@ -9,8 +9,9 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import styles from './RouteGuard.module.css';
+import '../styles/workspace.css';
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -27,5 +28,6 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  return children;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/account" replace />;
+  return roles ? <div className="placement-workspace">{children}</div> : children;
 }

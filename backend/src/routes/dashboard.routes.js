@@ -1,0 +1,11 @@
+import {Router} from 'express';
+import {authenticate} from '../middlewares/authenticate.js';
+import {authorize} from '../middlewares/authorize.js';
+import {validate} from '../middlewares/validate.js';
+import {filters,studentFilters} from '../validators/dashboard.validators.js';
+import * as c from '../controllers/dashboard.controller.js';
+const router=Router();
+router.get('/dashboard/student',authenticate,authorize('student'),c.dashboard);
+router.get('/tpo/analytics',authenticate,authorize('tpo','admin'),validate({query:filters}),c.analytics);
+router.get('/tpo/students',authenticate,authorize('tpo','admin'),validate({query:studentFilters}),c.students);
+export default router;

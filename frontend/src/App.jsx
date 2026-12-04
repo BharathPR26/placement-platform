@@ -11,6 +11,12 @@
  * AuthProvider is in main.jsx (wraps everything including BrowserRouter).
  */
 import { Routes, Route } from 'react-router-dom';
+import ProfilePage from './pages/ProfilePage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import {StudentDashboard,TpoDashboard} from './pages/Dashboards.jsx';
+import PredictionPage from './pages/PredictionPage.jsx';
+import HistoryPage from './pages/HistoryPage.jsx';
+import CompaniesPage from './pages/CompaniesPage.jsx';
 import AppLayout      from './layouts/AppLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import GuestRoute     from './components/GuestRoute.jsx';
@@ -56,6 +62,14 @@ export default function App() {
         />
 
         {/* Catch-all 404 */}
+        <Route path="admin" element={<ProtectedRoute roles={['admin']}><AdminPage /></ProtectedRoute>} />
+        <Route path="dashboard" element={<ProtectedRoute roles={['student']}><StudentDashboard /></ProtectedRoute>} />
+        <Route path="tpo" element={<ProtectedRoute roles={['admin','tpo']}><TpoDashboard /></ProtectedRoute>} />
+        <Route path="companies/:companyId/readiness" element={<ProtectedRoute roles={['student']}><PredictionPage /></ProtectedRoute>} />
+        <Route path="predictions/:id" element={<ProtectedRoute roles={['student']}><PredictionPage /></ProtectedRoute>} />
+        <Route path="history" element={<ProtectedRoute roles={['student']}><HistoryPage /></ProtectedRoute>} />
+        <Route path="companies" element={<ProtectedRoute roles={['student','admin','tpo']}><CompaniesPage /></ProtectedRoute>} />
+        <Route path="profile" element={<ProtectedRoute roles={['student']}><ProfilePage /></ProtectedRoute>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

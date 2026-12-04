@@ -34,7 +34,7 @@ describeDb('anonymous access is denied (requires a migrated Supabase project)', 
     Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`,
   };
 
-  test.each([...TABLES, ...VIEWS])('anon cannot read %s', async (name) => {
+  test.concurrent.each([...TABLES, ...VIEWS])('anon cannot read %s', async (name) => {
     const res = await fetch(`${baseUrl}/rest/v1/${name}?select=*&limit=1`, { headers: anonHeaders });
 
     // 404 means the object does not exist: the migrations were not applied.
@@ -46,12 +46,18 @@ describeDb('anonymous access is denied (requires a migrated Supabase project)', 
     } else {
       // Privileges revoked from anon: PostgREST answers 401 or 403.
       expect([401, 403]).toContain(res.status);
+      expect((await res.json()).code).toBe('42501');
     }
   });
 
   test('certificates bucket is not publicly readable', async () => {
-    const res = await fetch(`${baseUrl}/storage/v1/object/public/certificates/anything.pdf`);
-    expect(res.status).not.toBe(200);
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const res = await fetch(`${baseUrl}/storage/v1/bucket/certificates`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      redirect: 'error',
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id: 'certificates', public: false });
   });
 });
 

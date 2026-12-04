@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { headers, rateLimit } from './middlewares/security.js';
 import { env } from './config/env.js';
 import routes from './routes/index.js';
 import { requestLogger } from './middlewares/requestLogger.js';
@@ -10,6 +11,7 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(headers);
   app.use(requestLogger);
   app.use(
     cors({
@@ -20,6 +22,9 @@ export function createApp() {
     }),
   );
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api', rateLimit());
+  app.use('/api/auth', rateLimit({limit:60}));
+  app.use('/api/predict', rateLimit({limit:30}));
 
   app.use('/api', routes);
 

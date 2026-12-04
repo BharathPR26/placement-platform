@@ -153,17 +153,9 @@ function assertAllowedEmailDomain(email) {
 
 /**
  * Step 4: create the Supabase account and give it the student role.
- * In development mode, uses the Admin API so demo domains (e.g. demo.college.edu)
- * register without hitting Supabase public signUp domain/SMTP limits.
+ * Student registration requires email confirmation in every environment.
  */
 async function createStudentAccount({ email, password }) {
-  if (env.NODE_ENV === 'development') {
-    try {
-      return await authUsers.createConfirmedUser({ email, password, role: 'student' });
-    } catch (error) {
-      throw mapSignUpError(error);
-    }
-  }
 
   let data;
   try {
