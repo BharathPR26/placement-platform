@@ -27,3 +27,7 @@
 - **Why.** The supplied resolution register explicitly names technologies excluded by the final acceptance criterion.
 - **Impact.** No schema or application change. The literal document-wide criterion remains open.
 - **Affected section.** SDD 15, final criterion.
+
+## v1.2 — Department administrator access (implemented at owner request)
+
+The college owner requested one college-wide administrator and department-specific readers. ADG 6 and SDD 6, 11 and 12 now include department_admin, tpo_users.department and the admin student profile read endpoint. Only the bootstrap account receives the college admin role. Staff creation accepts tpo and department_admin. Existing student and placement officer access continues. Apply the two 20261204 migrations in order.

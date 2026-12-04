@@ -7,10 +7,27 @@ export function StudentDashboard(){
   const [data,set]=useState(null),[error,fail]=useState('');
   useEffect(()=>{api.get('/dashboard/student').then(r=>set(r.data)).catch(e=>fail(e.message));},[]);
   return <section><h1>Student dashboard</h1>{error&&<p role="alert">{error}</p>}{data?<>
-    <h2>{data.profile.full_name}</h2><p>CGPA {data.academics?.cgpa} · Profile {data.profile_completion.score}% complete · {data.certificate_count} certificates</p>
-    <p><Link to="/profile">Edit profile</Link> · <Link to="/companies">Select a company</Link> · <Link to="/history">History ({data.history_count})</Link></p>
-    {data.most_recent_prediction?<Result row={data.most_recent_prediction}/>:<p>Select a company to run your first assessment.</p>}
-    <h2>Latest scores by company</h2><ul>{data.latest_predictions.map(p=><li key={p.id}><Link to={'/predictions/'+p.id}>{p.company.name} · {p.score}/100</Link></li>)}</ul></>:!error&&<p>Loading dashboard…</p>}</section>;
+    <header className="student-hero">
+      <div><h2>Welcome, {data.profile.full_name}</h2>
+        <p>{data.profile_completion.score < 100 ? 'Review your skills and certificates before checking your company readiness.' : 'Choose a company to see your readiness and preparation plan.'}</p>
+        <Link className="workspace-action" to={data.profile_completion.score < 100 ? '/profile' : '/companies'}>
+          {data.profile_completion.score < 100 ? 'Edit profile' : 'Select a company'}
+        </Link>
+      </div>
+      <div className="completion"><strong>{data.profile_completion.score}%</strong>Profile complete
+        <progress aria-label="Profile completion" max="100" value={data.profile_completion.score} />
+      </div>
+    </header>
+    <div className="student-metrics">
+      <div><small>Academics</small><strong>CGPA {data.academics?.cgpa ?? 'unavailable'}</strong></div>
+      <Link to="/profile"><small>Supporting documents</small><strong>{data.certificate_count} certificates</strong></Link>
+      <Link to="/history"><small>Assessment history</small><strong>{data.history_count} completed</strong></Link>
+    </div>
+    {data.most_recent_prediction && <Result row={data.most_recent_prediction}/>}
+    <h2>Latest scores by company</h2>
+    {data.latest_predictions.length ? <ul>{data.latest_predictions.map(p=><li key={p.id}><Link to={'/predictions/'+p.id}>{p.company.name} · {p.score}/100</Link></li>)}</ul>
+      : <p>Select a company to run your first assessment.</p>}
+    <Link to="/companies">Browse companies →</Link></>:!error&&<p>Loading dashboard…</p>}</section>;
 }
 export function TpoDashboard(){
   const [filters,setFilters]=useState({}),[page,setPage]=useState(1),[result,set]=useState(null),[error,fail]=useState('');

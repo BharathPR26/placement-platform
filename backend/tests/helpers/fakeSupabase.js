@@ -106,6 +106,8 @@ export function createFakeSupabase() {
       this.filters.push((row) => typeof row[column] === 'string' && regex.test(row[column]));
       return this;
     }
+    order(column) { this.orderColumn = column; return this; }
+    range(start,end) { this.pageRange = [start,end]; return this; }
     limit(count) { this.limitCount = count; return this; }
     maybeSingle() { this.mode = 'maybeSingle'; return this; }
     single() { this.mode = 'single'; return this; }
@@ -138,7 +140,13 @@ export function createFakeSupabase() {
       const fault = `${this.op}:${this.table}`;
       if (takeFault(fault)) return { data: null, error: new FakeDbError(`injected failure: ${fault}`, { code: 'XX000' }) };
 
-      if (this.op === 'select') return this.shape(this.matching());
+      if (this.op === 'select') {
+        let rows = this.matching();
+        const count = rows.length;
+        if (this.orderColumn) rows.sort((a,b)=>String(a[this.orderColumn]).localeCompare(String(b[this.orderColumn])));
+        if (this.pageRange) rows=rows.slice(this.pageRange[0],this.pageRange[1]+1);
+        return {...this.shape(rows),count};
+      }
 
       if (this.op === 'insert') {
         const inserted = [];

@@ -257,3 +257,8 @@
   .hamburger  { display: none; }
   .mobileMenu { display: none; }
 }
+
+.authRow { gap: .25rem; }
+.mobileAuthSection nav { display: grid; }
+.mobileAuthSection .navLink { min-height: 44px; }
+@media (min-width: 768px) and (max-width: 950px) { .authRow .userName { display: none; } }

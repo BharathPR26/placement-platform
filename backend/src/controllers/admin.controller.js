@@ -1,8 +1,12 @@
 import * as service from '../services/admin.service.js';
 import {companies} from '../services/company.service.js';
 import {sendSuccess} from '../utils/response.js';
+import {getProfile} from '../services/profile.service.js';
+export async function studentProfile(req,res){
+  return sendSuccess(res,await getProfile(req.validated.params.id,req.user.role==='department_admin' ? req.user.department : undefined));
+}
 export const list=kind=>async(req,res)=>{
-  const {data,meta}=kind==='companies'?await companies(req.validated.query,false):await service.list(kind,req.validated.query);
+  const {data,meta}=kind==='companies'?await companies(req.validated.query,false):await service.list(kind,req.validated.query,req.user);
   return sendSuccess(res,data,{meta});
 };
 export async function importRecords(req,res){return sendSuccess(res,await service.importRecords(req.csv));}

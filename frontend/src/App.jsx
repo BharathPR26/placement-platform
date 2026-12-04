@@ -12,6 +12,7 @@
  */
 import { Routes, Route } from 'react-router-dom';
 import ProfilePage from './pages/ProfilePage.jsx';
+import { DepartmentRecords } from './pages/AdminPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import {StudentDashboard,TpoDashboard} from './pages/Dashboards.jsx';
 import PredictionPage from './pages/PredictionPage.jsx';
@@ -62,6 +63,7 @@ export default function App() {
         />
 
         {/* Catch-all 404 */}
+        <Route path="department" element={<ProtectedRoute roles={['department_admin']}><DepartmentRecords /></ProtectedRoute>} />
         <Route path="admin" element={<ProtectedRoute roles={['admin']}><AdminPage /></ProtectedRoute>} />
         <Route path="dashboard" element={<ProtectedRoute roles={['student']}><StudentDashboard /></ProtectedRoute>} />
         <Route path="tpo" element={<ProtectedRoute roles={['admin','tpo']}><TpoDashboard /></ProtectedRoute>} />

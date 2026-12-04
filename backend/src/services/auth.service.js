@@ -11,7 +11,7 @@ import * as tpoUsers from '../models/tpoUsers.model.js';
  * this service only decides what its results mean for the client.
  */
 
-const ROLES = ['student', 'tpo', 'admin'];
+const ROLES = ['student', 'tpo', 'admin', 'department_admin'];
 
 // ---------- Supabase error helpers ----------
 
@@ -115,8 +115,8 @@ export async function resolveIdentity(authUser) {
     };
   }
 
-  const staff = await tpoUsers.findByAuthUserId(authUser.id);
-  if (!staff || staff.role !== role) {
+  const staff = await tpoUsers.findByAuthUserId(authUser.id, role);
+  if (!staff || staff.role !== role || (role === 'department_admin' && !staff.department?.trim())) {
     throw new AppError('FORBIDDEN', 'Staff profile not found for this account');
   }
   return {
@@ -124,6 +124,7 @@ export async function resolveIdentity(authUser) {
     role,
     email: authUser.email,
     full_name: staff.full_name,
+    ...(role === 'department_admin' && { department: staff.department }),
     student_id: null,
   };
 }
@@ -295,6 +296,7 @@ export async function login({ email, password }) {
     expires_in: data.session.expires_in,
     user: {
       role: identity.role,
+    ...(identity.department && { department: identity.department }),
       full_name: identity.full_name,
       student_id: identity.student_id,
     },
@@ -331,6 +333,7 @@ export async function logout(accessToken) {
 export function getMe(identity) {
   return {
     role: identity.role,
+    ...(identity.department && { department: identity.department }),
     full_name: identity.full_name,
     email: identity.email,
     student_id: identity.student_id,

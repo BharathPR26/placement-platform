@@ -954,3 +954,9 @@ the conflict before writing code. The documents are the source of truth.
 2. Confirm the canonical schema (SDD 11) and API (SDD 12).
 3. Confirm the nine-sprint plan.
 4. Say Start Sprint 1, and I will present the Sprint 1 implementation plan before any code.
+
+## Version 1.2 amendment — Department administrators
+
+This owner-authorized amendment updates ADG 6 and the SDD 6, 11 and 12 role, schema and API contracts. The sole college admin sees college records and registered profiles across departments. A department_admin uses a college-provided email and password, and can only read students in the department assigned in tpo_users.department. Student files retain their private storage contract.
+
+POST /api/admin/users accepts tpo or department_admin. A department admin requires an existing department name. Only bootstrap creates the college admin. GET /api/admin/college-records scopes both rows and totals for department admins. GET /api/admin/students/:id returns the registered profile within the caller's scope. An out-of-scope profile returns 404. The department role has no TPO analytics, import, company management or staff management permissions.

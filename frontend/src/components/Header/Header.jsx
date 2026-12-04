@@ -11,7 +11,14 @@ import { useAuth } from '../../hooks/useAuth.jsx';
 import styles from './Header.module.css';
 
 /** Role → readable label */
-const ROLE_LABELS = { student: 'Student', tpo: 'TPO', admin: 'Admin' };
+const ROLE_LABELS = { student: 'Student', tpo: 'TPO', admin: 'Admin', department_admin: 'Department admin' };
+
+const destinations = {
+  department_admin: [['/department','Department students']],
+  student: [['/dashboard', 'Dashboard'], ['/profile', 'Profile'], ['/companies', 'Companies'], ['/history', 'History']],
+  tpo: [['/tpo', 'Dashboard'], ['/companies', 'Companies']],
+  admin: [['/admin', 'Administration'], ['/tpo', 'Dashboard'], ['/companies', 'Companies']],
+};
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -27,6 +34,13 @@ export default function Header() {
   function toggleMenu() { setMenuOpen((v) => !v); }
   function closeMenu()  { setMenuOpen(false); }
 
+  const workspaceLinks = (user && destinations[user.role] || []).map(([path, label]) => (
+    <NavLink key={path} to={path} onClick={closeMenu}
+      className={({ isActive }) => isActive ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink}>
+      {label}
+    </NavLink>
+  ));
+
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
@@ -40,6 +54,7 @@ export default function Header() {
         <nav className={styles.nav} aria-label="Primary navigation">
           {user ? (
             <div className={styles.authRow}>
+              {workspaceLinks}
               <span className={styles.userName}>{user.full_name}</span>
               <span className={`${styles.roleBadge} ${styles[`role_${user.role}`]}`}>
                 {ROLE_LABELS[user.role] ?? user.role}
@@ -89,6 +104,7 @@ export default function Header() {
         <div id="mobile-menu" className={styles.mobileMenu} role="dialog" aria-label="Navigation menu">
           {user ? (
             <div className={styles.mobileAuthSection}>
+              <nav aria-label="Workspace">{workspaceLinks}</nav>
               <p className={styles.mobileUserName}>{user.full_name}</p>
               <span className={`${styles.roleBadge} ${styles[`role_${user.role}`]}`}>
                 {ROLE_LABELS[user.role] ?? user.role}

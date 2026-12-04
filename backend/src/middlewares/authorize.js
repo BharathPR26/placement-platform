@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors.js';
 
-const VALID_ROLES = ['student', 'tpo', 'admin'];
+const VALID_ROLES = ['student', 'tpo', 'admin', 'department_admin'];
 
 /**
  * Role guard (SDD 6.4). Use after `authenticate`:

@@ -17,8 +17,8 @@ export function completion(profile) {
   };
 }
 
-export async function getProfile(id) {
-  const { data, error } = await model.fetchProfile(id);
+export async function getProfile(id, department) {
+  const { data, error } = await model.fetchProfile(id, department);
   if (error) throw new AppError('INTERNAL_ERROR', 'Could not read profile');
   if (!data) throw new AppError('NOT_FOUND', 'Profile not found');
   const { certificates, skills, ...fields } = data;

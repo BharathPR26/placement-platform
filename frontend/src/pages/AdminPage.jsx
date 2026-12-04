@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import { useAuth } from '../hooks/useAuth.jsx';
 import api from '../services/apiClient.js';
 const tabs={'college-records':'College records',companies:'Companies',users:'Staff users'};
 const defaults={min_cgpa:0,min_tenth_marks:0,min_twelfth_marks:0,max_backlogs:0,min_communication:1,min_projects:0,min_internships:0,min_certificates:0};
@@ -17,7 +18,38 @@ function CompanyEditor({company,skills,busy,save}){
     {skills.map(s=><label key={s.id}>{s.name}<select name={s.id} defaultValue={c.target_skills?.find(t=>t.skill_id===s.id)?.importance||''}>
     <option value="">Unused</option><option>required</option><option>preferred</option></select></label>)}<button>Save company</button></fieldset></form>;
 }
-export default function AdminPage(){
+function StudentProfile({id}){
+  const [profile,setProfile]=useState(null),[error,setError]=useState('');
+  useEffect(()=>{
+    let active=true;
+    api.get('/admin/students/'+id).then(r=>active&&setProfile(r.data)).catch(e=>active&&setError(e.message));
+    return ()=>{active=false;};
+  },[id]);
+  if(error) return <p role="alert">{error}</p>;
+  if(!profile) return <p role="status">Loading profile.</p>;
+  const groups={
+    Skills:profile.skills.map(s=>[s.name,s.level]),
+    Projects:profile.projects.map(p=>[p.title,p.description,p.tech_stack?.join(', '),p.project_url]),
+    Internships:profile.internships.map(i=>[i.company_name,i.role_title,i.duration_months+' months',i.description]),
+    Achievements:profile.achievements.map(a=>[a.title,a.achievement_type,a.description,a.achieved_on])
+  };
+  return <article><h3>{profile.full_name}</h3>
+    <p>Phone {profile.phone} · Certificates {profile.certificate_count} · Profile {profile.profile_completion.score}% complete</p>
+    <p>Career interests: {profile.career_interests.join(', ') || 'None listed'}</p>
+    <p>Communication level: {profile.communication_level ?? 'Unspecified'}</p>
+    {Object.entries(groups).map(([label,rows])=><section key={label}><h4>{label}</h4>
+      {rows.length ? <ul>{rows.map((row,i)=><li key={i}>{row.filter(Boolean).join(' · ')}</li>)}</ul> : <p>None listed</p>}</section>)}
+  </article>;
+}
+
+export function DepartmentRecords(){
+  const { user } = useAuth();
+  return <AdminPage department={user.department}/>;
+}
+
+export default function AdminPage({department}){
+  const [selected,setSelected]=useState(null);
+  const [staffRole,setStaffRole]=useState('department_admin');
   const [tab,setTab]=useState('college-records'),[page,setPage]=useState(1),[result,setResult]=useState(null);
   const [company,edit]=useState(null),[skills,setSkills]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[revision,refresh]=useState(0);
   useEffect(()=>{let active=true;setResult(null);api.get('/admin/'+tab,{params:{page}}).then(r=>active&&setResult(r)).catch(e=>active&&setMessage(e.message));return()=>{active=false;};},[tab,page,revision]);
@@ -29,16 +61,23 @@ export default function AdminPage(){
     data.inserted+' inserted, '+data.updated+' updated.':'Saved');form?.reset();edit(null);refresh(v=>v+1);}
     catch(e){setMessage([e.message,...(e.details||[]).map(d=>(d.row?'Row '+d.row+' · ':'')+d.message)].join('\n'));}finally{setBusy(false);}
   }
-  return <section><h1>Administration</h1><nav>{Object.entries(tabs).map(([k,v])=><button key={k} disabled={busy||tab===k} onClick={()=>{setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>
+  return <section><h1>{department ? department+' students' : 'Administration'}</h1>{!department && <nav>{Object.entries(tabs).map(([k,v])=><button key={k} disabled={busy||tab===k} onClick={()=>{setSelected(null);setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>}
     <p role="status" style={{whiteSpace:'pre-line'}}>{message}</p><h2>{tabs[tab]}</h2>
-    {tab==='college-records'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
+    {!department && tab==='college-records'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
       <label>College records CSV (2 MB, 5,000 rows maximum) <input required name="file" type="file" accept=".csv"/></label><button disabled={busy}>Import records</button></form>}
     {tab==='users'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/users',Object.fromEntries(new FormData(e.currentTarget)),e.currentTarget);}}>
       <fieldset disabled={busy}><legend>Create staff account</legend>{['full_name','email','password'].map(k=><label key={k}>{k.replace('_',' ')}
       <input required name={k} type={k==='full_name'?'text':k} autoComplete={k==='password'?'new-password':'off'}/></label>)}
-      <label>Role<select name="role"><option>tpo</option><option>admin</option></select></label><button>Create account</button></fieldset></form>}
+      <label>Role<select name="role" value={staffRole} onChange={e=>setStaffRole(e.target.value)}>
+        <option value="department_admin">Department admin</option><option value="tpo">Placement officer (college-wide)</option></select></label>
+        {staffRole==='department_admin' && <label>Department (as listed in College records)<input name="department" required maxLength={200}/></label>}<button>Create account</button></fieldset></form>}
     {tab==='companies'&&skills&&<CompanyEditor key={(company?.id||'new')+'-'+revision} company={company} skills={skills} busy={busy} save={save}/>}
-    {result?<><ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?r.role:r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
-    {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>{!result.data.length&&<p>No records.</p>}
-    {result.meta.total>20&&<nav><button disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button><button disabled={page*20>=result.meta.total} onClick={()=>setPage(page+1)}>Next</button></nav>}</>:<p>Loading list…</p>}</section>;
+    {result?<>{tab==='college-records' ? <div style={{overflowX:'auto'}}><table><thead><tr>
+      {['Student','USN','Department','Email','Batch','Semester','CGPA','10th marks','12th marks','Backlogs','Account'].map(h=><th key={h}>{h}</th>)}
+      </tr></thead><tbody>{result.data.map(r=><tr key={r.id}>
+        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r.student_id)}>View profile</button>:'Unclaimed'}</td>
+      </tr>)}</tbody></table></div> : <ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?[r.role.replace('_',' '),r.department].filter(Boolean).join(' / '):r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
+    {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>}{!result.data.length&&<p>No records.</p>}
+    {tab==='college-records' && selected && <><button onClick={()=>setSelected(null)}>Close profile</button><StudentProfile key={selected} id={selected}/></>}
+    {result.meta.total>20&&<nav><button disabled={page===1} onClick={()=>{setSelected(null);setPage(page-1);}}>Previous</button><button disabled={page*20>=result.meta.total} onClick={()=>{setSelected(null);setPage(page+1);}}>Next</button></nav>}</>:<p>Loading list…</p>}</section>;
 }

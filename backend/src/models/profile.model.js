@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '../config/supabase.js';
 
-export function fetchProfile(id) {
-  return supabaseAdmin.from('students').select(`
+export function fetchProfile(id, department) {
+  const query = supabaseAdmin.from('students').select(`
     id,full_name,email,usn,department,batch_year,phone,communication_level,career_interests,has_no_internship,
     academics:student_academics(semester,cgpa,tenth_marks,twelfth_marks,backlog_count),
     skills:student_skills(skill_id,level,skill:skills(name,category)),
@@ -9,7 +9,9 @@ export function fetchProfile(id) {
     internships:student_internships(company_name,role_title,duration_months,description),
     achievements:student_achievements(achievement_type,title,description,achieved_on),
     certificates:student_certificates(count)
-  `).eq('id', id).maybeSingle();
+  `).eq('id', id);
+  if (department !== undefined) query.eq('department', department);
+  return query.maybeSingle();
 }
 
 export function replaceProfile(id, profile) {

@@ -11,7 +11,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import styles from './AccountPage.module.css';
 
-const ROLE_LABELS = { student: 'Student', tpo: 'Placement Officer', admin: 'Administrator' };
+const ROLE_LABELS = { student: 'Student', tpo: 'Placement Officer', admin: 'Administrator', department_admin: 'Department admin' };
 
 export default function AccountPage() {
   useEffect(() => { document.title = 'My account — PlaceIQ'; }, []);
@@ -44,16 +44,13 @@ export default function AccountPage() {
         </div>
 
         <hr className={styles.divider} />
-        <Link to="/companies">Browse companies</Link>
-        {user.role==='admin' && <Link to="/admin">Administration</Link>}
-        {user.role === 'student' && <Link to="/profile">Edit profile and certificates</Link>}
-
-        {/* Sprint placeholder notice */}
-        <div className={styles.notice} role="note">
-          <p>
-            <Link to={user.role==='student'?'/dashboard':'/tpo'}>Open dashboard</Link>
-          </p>
-        </div>
+        <nav className={styles.destinations} aria-label="My workspace">
+          {user.role === 'department_admin' ? <Link to="/department">Department students</Link> : <><Link to={user.role === 'student' ? '/dashboard' : '/tpo'}>Open dashboard</Link>
+          {user.role === 'student' && <Link to="/profile">Edit profile and certificates</Link>}
+          <Link to="/companies">Browse companies</Link>
+          {user.role === 'student' && <Link to="/history">Assessment history</Link>}
+          {user.role === 'admin' && <Link to="/admin">Administration</Link>}</>}
+        </nav>
 
         <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
           Log out

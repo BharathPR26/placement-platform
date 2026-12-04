@@ -81,3 +81,9 @@ The SQL smoke test uses a transaction and rolls back its synthetic rows. For hos
 | Certificate link expired | Reload the profile to request another signed URL. |
 | Hosted database tests time out | Verify project reachability, credentials and test timeout. Record timeout separately from a policy failure. |
 | API returns 429 | Observe Retry-After. Limits are per client IP and Express process. |
+
+## Department accounts (v1.2)
+
+Apply 20261204000001_department_role.sql and then 20261204000002_department_access.sql in separate SQL Editor runs after the existing migrations. The existing college administrator keeps their account. The unique index enforces one college administrator. If an installation already has several, resolve ownership before applying the second migration.
+
+Sign in to Administration, open Staff users, choose Department admin and enter a college-issued email, password and the exact department from College records. Import the department's college records first. The new user signs in on the normal login page and opens Department students. The records and registered student profiles are read-only. The Placement officer role continues to have college-wide analytics access.

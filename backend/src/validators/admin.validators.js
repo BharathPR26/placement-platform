@@ -12,4 +12,8 @@ export const companyBody=z.object({name:text,role_title:text,company_track:z.enu
     max_backlogs:count,min_communication:z.number().int().min(1).max(5),min_projects:count,min_internships:count,min_certificates:count}).strict(),
   target_skills:z.array(z.object({skill_id:z.string().uuid(),importance:z.enum(['required','preferred'])}).strict())
     .refine(a=>new Set(a.map(s=>s.skill_id)).size===a.length,'Duplicate target skill')}).strict();
-export const staffBody=z.object({full_name:text,email:registerBody.shape.email,password:registerBody.shape.password,role:z.enum(['tpo','admin'])}).strict();
+const staffFields={full_name:text,email:registerBody.shape.email,password:registerBody.shape.password};
+export const staffBody=z.discriminatedUnion('role',[
+  z.object({...staffFields,role:z.literal('tpo')}).strict(),
+  z.object({...staffFields,role:z.literal('department_admin'),department:text}).strict(),
+]);
