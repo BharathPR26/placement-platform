@@ -13,7 +13,7 @@ const menus = {
   student:[['Overview','/dashboard','overview'],['My profile','/profile','profile'],['Company match','/companies','companies'],['Assessment history','/history','history']],
   admin:[['Administration','/admin','staff'],['Placement analytics','/tpo','overview'],['Companies','/companies','companies']],
   tpo:[['Placement analytics','/tpo','overview'],['Companies','/companies','companies']],
-  department_admin:[['Department students','/department','profile']],
+  department_admin:[['Placement analytics','/department/analytics','overview'],['Department students','/department','profile']],
 };
 export const homeFor = role => menus[role]?.[0][1] || '/account';
 export function BrandMark(){

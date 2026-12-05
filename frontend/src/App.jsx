@@ -63,6 +63,7 @@ export default function App() {
         />
 
         {/* Catch-all 404 */}
+        <Route path="department/analytics" element={<ProtectedRoute roles={['department_admin']}><TpoDashboard departmentOnly /></ProtectedRoute>} />
         <Route path="department" element={<ProtectedRoute roles={['department_admin']}><DepartmentRecords /></ProtectedRoute>} />
         <Route path="admin" element={<ProtectedRoute roles={['admin']}><AdminPage /></ProtectedRoute>} />
         <Route path="dashboard" element={<ProtectedRoute roles={['student']}><StudentDashboard /></ProtectedRoute>} />

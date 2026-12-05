@@ -1,5 +1,11 @@
 import {supabaseAdmin as db} from '../config/supabase.js';
 export const analytics=filters=>db.rpc('tpo_analytics',{filters});
+export function unregisteredCount(filters){
+  let query=db.from('college_records').select('id',{count:'exact',head:true}).is('claimed_by_student_id',null);
+  if(filters.department) query=query.eq('department',filters.department);
+  if(filters.batch_year) query=query.eq('batch_year',filters.batch_year);
+  return query;
+}
 export function students(q){
   let data=db.rpc('cohort_readiness',{filters:q},{count:'exact'}).select('student_id,full_name,usn,department,batch_year,score,label,top_gaps,last_assessed_at');
   if(q.label) data=data.eq('label',q.label);

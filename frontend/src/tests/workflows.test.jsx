@@ -23,6 +23,18 @@ describe('role workflows',()=>{
   fireEvent.change(screen.getByLabelText('threshold'),{target:{value:'50'}});fireEvent.click(screen.getByText('Apply filters'));
   await waitFor(()=>expect(api.get).toHaveBeenCalledWith('/tpo/students',{params:{threshold:'50',page:1}}));
  });
+ it('shows department readiness and ranks workshops by affected students',async()=>{
+  const analytics={summary:{total_students:6,assessed:4,not_assessed:2},unregistered:3,
+    readiness_distribution:{ready:2,near_ready:1,needs_training:1},department_readiness:[],company_readiness:[],
+    common_gaps:[{gap_type:'communication',label:'communication',student_count:2},
+      {gap_type:'technical_skill',label:'SQL',student_count:3},{gap_type:'cgpa',label:'cgpa',student_count:4}]};
+  api.get.mockImplementation(async path=>path.includes('analytics')?{data:analytics}:{data:[],meta:{total:0}});
+  mount(<TpoDashboard departmentOnly/>);
+  expect(await screen.findByText('SQL practice lab')).toBeInTheDocument();
+  expect(screen.getByRole('list').firstElementChild).toHaveTextContent('SQL practice lab');
+  expect(screen.getByText('students on roster')).toHaveTextContent('9');
+  expect(screen.queryByLabelText('department')).toBeNull();
+ });
  it('opens staff creation from the admin panel',async()=>{
   api.get.mockResolvedValue({data:[],meta:{total:0}});mount(<AdminPage/>);fireEvent.click(screen.getByRole('button',{name:'Staff users'}));
   expect(await screen.findByText('Create staff account')).toBeInTheDocument();

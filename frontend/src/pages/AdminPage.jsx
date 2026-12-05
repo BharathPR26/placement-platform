@@ -31,6 +31,40 @@ function RegistrationInbox({record,onSaved}) {
       {error && <p role="alert">{error}</p>}</form>
     </details></div>;
 }
+function StaffDepartmentSelect() {
+  const [options,setOptions]=useState(null);
+  const [failed,setFailed]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    async function load() {
+      const names=new Set();
+      let loaded=0;
+      for(let page=1;active;page++) {
+        const {data,meta}=await api.get('/admin/college-records',{params:{page,page_size:100}});
+        for(const record of data) if(record.department?.trim()) names.add(record.department);
+        loaded+=data.length;
+        if(!data.length || loaded>=meta.total) break;
+      }
+      if(active) setOptions([...names].sort((a,b)=>a.localeCompare(b)));
+    }
+    load().catch(()=>{if(active) setFailed(true);});
+    return ()=>{active=false;};
+  },[attempt]);
+  let prompt='Choose a department';
+  if(failed) prompt='Could not load departments';
+  else if(!options) prompt='Loading departments…';
+  else if(!options.length) prompt='No departments in College records';
+  return <>
+    <label>Department
+      <select name="department" required defaultValue="">
+        <option value="" disabled>{prompt}</option>
+        {options?.map(name=><option key={name} value={name}>{name}</option>)}
+      </select>
+    </label>
+    {failed && <button type="button" onClick={()=>{setFailed(false);setAttempt(v=>v+1);}}>Retry departments</button>}
+  </>;
+}
 function CompanyEditor({company,skills,busy,save}){
   const c=company||{};
   return <form onSubmit={e=>{e.preventDefault();const form=new FormData(e.currentTarget);
@@ -131,7 +165,7 @@ export default function AdminPage({department}){
       <input required name={k} type={k==='full_name'?'text':k} autoComplete={k==='password'?'new-password':'off'}/></label>)}
       <label>Role<select name="role" value={staffRole} onChange={e=>setStaffRole(e.target.value)}>
         <option value="department_admin">Department admin</option><option value="tpo">Placement officer (college-wide)</option></select></label>
-        {staffRole==='department_admin' && <label>Department (as listed in College records)<input name="department" required maxLength={200}/></label>}<button>Create account</button></fieldset></form>}
+        {staffRole==='department_admin' && <StaffDepartmentSelect/>}<button>Create account</button></fieldset></form>}
     {tab==='companies'&&skills&&<CompanyEditor key={(company?.id||'new')+'-'+revision} company={company} skills={skills} busy={busy} save={save}/>}
     {result?<>{tab==='college-records' ? <div className="directory"><table aria-label="College records"><thead><tr>
       {['Student','Department','Academic record','Account'].map(h=><th scope="col" key={h}>{h}</th>)}

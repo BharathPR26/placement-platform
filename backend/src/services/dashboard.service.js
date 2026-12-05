@@ -4,7 +4,9 @@ import {detail,history} from './prediction.service.js';
 import {AppError} from '../utils/errors.js';
 import {env} from '../config/env.js';
 function rows(result){if(result.error) throw new AppError('INTERNAL_ERROR','Could not load dashboard');return result.data;}
-export async function analytics(q){return {...rows(await model.analytics(q)),default_threshold:env.DEFAULT_WEAK_THRESHOLD};}
+export async function analytics(q){const [result,unregistered]=await Promise.all([model.analytics(q),model.unregisteredCount(q)]);
+  rows(unregistered);
+  return {...rows(result),unregistered:unregistered.count,default_threshold:env.DEFAULT_WEAK_THRESHOLD};}
 export async function students(q){const result=await model.students(q);return {data:rows(result),meta:{page:q.page,page_size:q.page_size,total:result.count}};}
 export async function dashboard(owner){
   const [profile,recent]=await Promise.all([getProfile(owner),history(owner,{page:1,page_size:1})]);

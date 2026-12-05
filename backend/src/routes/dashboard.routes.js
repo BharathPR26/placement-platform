@@ -6,6 +6,6 @@ import {filters,studentFilters} from '../validators/dashboard.validators.js';
 import * as c from '../controllers/dashboard.controller.js';
 const router=Router();
 router.get('/dashboard/student',authenticate,authorize('student'),c.dashboard);
-router.get('/tpo/analytics',authenticate,authorize('tpo','admin'),validate({query:filters}),c.analytics);
-router.get('/tpo/students',authenticate,authorize('tpo','admin'),validate({query:studentFilters}),c.students);
+router.get('/tpo/analytics',authenticate,authorize('tpo','admin','department_admin'),validate({query:filters}),c.analytics);
+router.get('/tpo/students',authenticate,authorize('tpo','admin','department_admin'),validate({query:studentFilters}),c.students);
 export default router;
