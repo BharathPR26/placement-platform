@@ -26,11 +26,12 @@ export async function findByUsnAndEmail(usn, email) {
  * Atomic compare-and-set: marks the record as claimed only if nobody has claimed it.
  * Returns true when this call claimed it, false when someone else got there first.
  */
-export async function claim(recordId, studentId) {
+export async function claim(recordId, studentId, email) {
   const { data, error } = await supabaseAdmin
     .from('college_records')
     .update({ claimed_by_student_id: studentId })
     .eq('id', recordId)
+    .eq('email', email)
     .is('claimed_by_student_id', null)
     .select('id');
   if (error) throw error;

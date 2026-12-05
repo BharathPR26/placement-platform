@@ -14,8 +14,7 @@
   flex-wrap: wrap;
 }
 
-.copy,
-.note {
+.copy {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   line-height: var(--line-height-normal);

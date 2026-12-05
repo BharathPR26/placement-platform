@@ -960,3 +960,6 @@ the conflict before writing code. The documents are the source of truth.
 This owner-authorized amendment updates ADG 6 and the SDD 6, 11 and 12 role, schema and API contracts. The sole college admin sees college records and registered profiles across departments. A department_admin uses a college-provided email and password, and can only read students in the department assigned in tpo_users.department. Student files retain their private storage contract.
 
 POST /api/admin/users accepts tpo or department_admin. A department admin requires an existing department name. Only bootstrap creates the college admin. GET /api/admin/college-records scopes both rows and totals for department admins. GET /api/admin/students/:id returns the registered profile within the caller's scope. An out-of-scope profile returns 404. The department role has no TPO analytics, import, company management or staff management permissions.
+
+## v1.3 amendment to SDD 12 — Registration email correction
+The college admin can update the inbox for an unclaimed college record using PUT /api/admin/college-records/:id/email. The strict request contains email and previous_email. The response contains id and email. A stale record or claimed account rejects the change. Student registration still requires the roster email and mailbox confirmation.

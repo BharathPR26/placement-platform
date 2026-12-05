@@ -4,7 +4,7 @@ import {authorize} from '../middlewares/authorize.js';
 import {validate} from '../middlewares/validate.js';
 import {csvUpload} from '../middlewares/csvUpload.js';
 import {idParam,paginationQuery} from '../validators/common.js';
-import {staffBody,companyBody} from '../validators/admin.validators.js';
+import {staffBody,companyBody,registrationEmail} from '../validators/admin.validators.js';
 import * as c from '../controllers/admin.controller.js';
 const router=Router();
 router.use(authenticate);
@@ -12,6 +12,7 @@ router.get('/college-records',authorize('admin','department_admin'),validate({qu
 router.get('/students/:id',authorize('admin','department_admin'),validate({params:idParam}),c.studentProfile);
 router.use(authorize('admin'));
 for(const name of ['companies','users'])router.get('/'+name,validate({query:paginationQuery}),c.list(name));
+router.put('/college-records/:id/email',validate({params:idParam,body:registrationEmail}),c.registrationEmail);
 router.post('/college-records/import',csvUpload,c.importRecords);
 router.post('/companies',validate({body:companyBody}),c.writeCompany);
 router.put('/companies/:id',validate({params:idParam,body:companyBody}),c.writeCompany);

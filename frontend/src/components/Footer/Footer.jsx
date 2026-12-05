@@ -12,9 +12,6 @@ export default function Footer() {
         <p className={styles.copy}>
           &copy; {YEAR} PlaceIQ &mdash; AI Campus Placement Intelligence Platform
         </p>
-        <p className={styles.note}>
-          Version 1 &middot; Sprint 2
-        </p>
       </div>
     </footer>
   );

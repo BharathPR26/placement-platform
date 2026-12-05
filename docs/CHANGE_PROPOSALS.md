@@ -31,3 +31,6 @@
 ## v1.2 — Department administrator access (implemented at owner request)
 
 The college owner requested one college-wide administrator and department-specific readers. ADG 6 and SDD 6, 11 and 12 now include department_admin, tpo_users.department and the admin student profile read endpoint. Only the bootstrap account receives the college admin role. Staff creation accepts tpo and department_admin. Existing student and placement officer access continues. Apply the two 20261204 migrations in order.
+
+## Registration inbox correction (v1.3)
+College admins can use PUT /api/admin/college-records/:id/email with previous_email and email to correct an unclaimed record. The write matches the previous email and unclaimed status atomically. This additive extension to SDD 12 allows sample addresses to be replaced with reachable inboxes while retaining email confirmation.

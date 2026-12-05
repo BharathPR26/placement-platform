@@ -55,3 +55,18 @@ test('department login scopes rows and totals and rejects cross-department acces
     expect((await request(app).post('/api/admin/'+path).set('Authorization',auth)).status).toBe(403);
   }
 });
+
+test('owner corrects an unclaimed demo inbox before registration',async()=>{
+  const email='registration-owner@example.edu';
+  fake.addStaff({email,role:'admin'});
+  const record=fake.addCollegeRecord({email:'test.demo@demo.college.edu'});
+  const login=await request(app).post('/api/auth/login').send({email,password:'StaffPass123'});
+  const header='Bearer '+login.body.data.access_token;
+  const corrected='student.inbox@gmail.com';
+  const update=(previous_email,email)=>request(app).put('/api/admin/college-records/'+record.id+'/email')
+    .set('Authorization',header).send({previous_email,email});
+  expect((await update(record.email,corrected)).status).toBe(200);
+  const result=await request(app).post('/api/auth/register').send({usn:record.usn,email:corrected,phone:'9876543210',password:'TestStudentPass123'});
+  expect(result.status).toBe(201);
+  expect((await update(corrected,'different@gmail.com')).status).toBe(400);
+});

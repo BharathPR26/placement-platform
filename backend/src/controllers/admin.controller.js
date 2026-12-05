@@ -9,6 +9,9 @@ export const list=kind=>async(req,res)=>{
   const {data,meta}=kind==='companies'?await companies(req.validated.query,false):await service.list(kind,req.validated.query,req.user);
   return sendSuccess(res,data,{meta});
 };
+export async function registrationEmail(req,res){
+  return sendSuccess(res,await service.updateRegistrationEmail(req.validated.params.id,req.validated.body));
+}
 export async function importRecords(req,res){return sendSuccess(res,await service.importRecords(req.csv));}
 export async function writeCompany(req,res){
   const id=req.validated.params?.id;

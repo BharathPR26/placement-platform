@@ -19,6 +19,11 @@ export async function list(kind,q,identity){
   const data=kind==='users'?rows:rows.map(({claimed_by_student_id,...row})=>({...row,student_id:claimed_by_student_id,claimed:Boolean(claimed_by_student_id)}));
   return {data,meta:{...q,total:result.count}};
 }
+export async function updateRegistrationEmail(id,{previous_email,email}){
+  const record=checked(await model.updateRegistrationEmail(id,previous_email,email));
+  if(!record) throw new AppError('VALIDATION_ERROR','The record changed or is already claimed. Refresh College records.');
+  return record;
+}
 export async function importRecords(csv){
   const result=checked(await model.importRecords(collegeCsv(csv)));
   if(result.errors)throw new AppError('VALIDATION_ERROR','Correct the listed rows before importing',result.errors);

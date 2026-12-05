@@ -91,7 +91,10 @@ export default function AdminPage({department}){
     {result?<>{tab==='college-records' ? <div style={{overflowX:'auto'}}><table><thead><tr>
       {['Student','USN','Department','Email','Batch','Semester','CGPA','10th marks','12th marks','Backlogs','Account'].map(h=><th key={h}>{h}</th>)}
       </tr></thead><tbody>{result.data.map(r=><tr key={r.id}>
-        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r)}>View profile</button>:'Unclaimed'}</td>
+        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r)}>View profile</button>:department?'Unclaimed':<details><summary>Set registration email</summary>
+        <form onSubmit={e=>{e.preventDefault();const form=e.currentTarget;save('put','/admin/college-records/'+r.id+'/email',{email:new FormData(form).get('email'),previous_email:r.email},form);}}>
+          <label>Student inbox for {r.usn}<input type="email" name="email" required maxLength={254}/></label>
+          <button disabled={busy}>Save email</button></form></details>}</td>
       </tr>)}</tbody></table></div> : <ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?[r.role.replace('_',' '),r.department].filter(Boolean).join(' / '):r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
     {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>}{!result.data.length&&<p>No records.</p>}
     {tab==='college-records' && selected && <ProfileDialog record={selected} onClose={()=>setSelected(null)}/>}

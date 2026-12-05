@@ -1,4 +1,8 @@
 import {supabaseAdmin as db} from '../config/supabase.js';
+export function updateRegistrationEmail(id,previous,email){
+  return db.from('college_records').update({email}).eq('id',id).eq('email',previous)
+    .is('claimed_by_student_id',null).select('id,email').maybeSingle();
+}
 export const importRecords=records=>db.rpc('import_college_records',{records});
 export const writeCompany=(target,body)=>db.rpc('write_company',{target,body});
 export const departmentExists=department=>db.from('college_records').select('id').eq('department',department).limit(1);

@@ -30,9 +30,9 @@ function mapSignUpError(error) {
       { field: 'password', location: 'body', message: error.message },
     ]);
   }
-  if (error?.code === 'email_address_invalid') {
+  if (['email_address_invalid', 'email_address_not_authorized'].includes(error?.code)) {
     return new AppError('VALIDATION_ERROR', 'Request validation failed', [
-      { field: 'email', location: 'body', message: 'Enter a valid email address' },
+      { field: 'email', location: 'body', message: 'The email service rejected this recipient. Ask your college admin to check the registration email and confirmation email delivery settings.' },
     ]);
   }
   return error;
@@ -249,7 +249,7 @@ export async function register({ usn, email, phone, password }) {
       batch_year: record.batch_year,
     });
 
-    const claimed = await collegeRecords.claim(record.id, student.id);
+    const claimed = await collegeRecords.claim(record.id, student.id, email);
     if (!claimed) {
       throw new AppError('RECORD_ALREADY_CLAIMED', 'This college record is already registered');
     }
