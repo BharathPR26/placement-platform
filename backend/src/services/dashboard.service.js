@@ -1,3 +1,4 @@
+import {overallReadiness} from './overallReadiness.js';
 import * as model from '../models/dashboard.model.js';
 import {getProfile} from './profile.service.js';
 import {detail,history} from './prediction.service.js';
@@ -12,7 +13,7 @@ export async function dashboard(owner){
   const [profile,recent]=await Promise.all([getProfile(owner),history(owner,{page:1,page_size:1})]);
   const latest=[];
   for(let start=0;;start+=500){const batch=rows(await model.latestByCompany(owner,start));latest.push(...batch);if(batch.length<500) break;}
-  return {profile:{full_name:profile.full_name,usn:profile.usn,department:profile.department,batch_year:profile.batch_year},
+  return {overall_readiness:overallReadiness(profile),profile:{full_name:profile.full_name,usn:profile.usn,department:profile.department,batch_year:profile.batch_year},
     academics:profile.academics,profile_completion:profile.profile_completion,certificate_count:profile.certificate_count,
     latest_predictions:latest,most_recent_prediction:recent.data.length?await detail(owner,recent.data[0].id):null,history_count:recent.meta.total};
 }

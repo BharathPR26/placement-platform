@@ -3,14 +3,37 @@ import {Link} from 'react-router-dom';
 import api from '../services/apiClient.js';
 import ScoreRing from '../components/ScoreRing.jsx';
 
+function OverallReadiness({report}) {
+  const [confirmed,setConfirmed]=useState(false);
+  if (!report) return null;
+  return <section className="panel" aria-labelledby="overall-heading">
+    <h2 id="overall-heading">Overall placement readiness</h2>
+    <p>Demo rubric · General placement preparation across departments</p>
+    {report.missing.length ? <p>Details needed to calculate your score: {report.missing.join(', ')}.
+      {' '}<Link to="/profile">Review profile</Link></p> :
+      report.confirmEmpty.length > 0 && !confirmed ? <>
+        <p>Your profile has no recorded {report.confirmEmpty.join(' or ')}.</p>
+        <button onClick={()=>setConfirmed(true)}>Count these as zero and show score</button>{' '}
+        <Link to="/profile">Update profile</Link>
+      </> : <>
+        <h3>{report.score} / 100 preparation points</h3>
+        <dl className="record-fields">{report.areas.map(area=><div key={area.name}>
+          <dt>{area.name}</dt><dd><strong>{area.points} / {area.max}</strong><p>{area.detail}</p></dd>
+        </div>)}</dl>
+        <p><strong>Next step</strong> · {report.nextStep}</p>
+      </>}
+  </section>;
+}
+
 export function StudentDashboard(){
   const [data,set]=useState(null),[error,fail]=useState('');
   useEffect(()=>{api.get('/dashboard/student').then(r=>set(r.data)).catch(e=>fail(e.message));},[]);
   return <section><h1>Student dashboard</h1>{error&&<p role="alert">{error}</p>}{data?<>
     <div className="overview-heading"><div><h2>Welcome, {data.profile.full_name}</h2><p>{[data.profile.department,data.profile.usn].filter(Boolean).join(' · ')}</p></div>
       <Link className="workspace-action" to="/companies">Select a company →</Link></div>
+    <OverallReadiness report={data.overall_readiness}/>
     <div className="metric-grid">
-      <article><ScoreRing score={data.most_recent_prediction?.score} label="Latest readiness"/><div><h3>Latest readiness</h3><p>{data.most_recent_prediction?.company.name || 'No assessment yet'}</p></div></article>
+      <article><ScoreRing score={data.most_recent_prediction?.score} label="Latest company readiness"/><div><h3>Latest company readiness</h3><p>{data.most_recent_prediction?.company.name || 'No assessment yet'}</p></div></article>
       <article><ScoreRing score={data.profile_completion.score} label="Profile completion"/><div><h3>Profile completion</h3><Link to="/profile">Edit profile →</Link></div></article>
     </div>
     <div className="overview-panels"><section className="panel"><h2>Latest scores by company</h2>
@@ -49,7 +72,7 @@ export function TpoDashboard({departmentOnly=false}){
   return <section><h1>{departmentOnly?'Department placement analytics':'Placement officer dashboard'}</h1><form className="filter-grid" onSubmit={e=>{e.preventDefault();setPage(1);setFilters(Object.fromEntries([...new FormData(e.currentTarget)].filter(([,v])=>v!=='')));}}>
     {['department','batch_year','company_id','search','threshold'].filter(k=>!departmentOnly || k!=='department').map(k=><label key={k}>{k.replace('_',' ')} <input name={k}/></label>)}
     {Object.entries({label:['ready','near_ready','needs_training'],assessed:['true','false'],sort:['score_asc','score_desc','name']}).map(([k,v])=><label key={k}>{k}<select name={k}><option value="">Any</option>{v.map(i=><option key={i}>{i}</option>)}</select></label>)}<button>Apply filters</button></form>
-    {error&&<p role="alert">{error}</p>}{result?<><h2>Placement readiness</h2>
+    {error&&<p role="alert">{error}</p>}{result?<><h2>Company readiness</h2>
     <p>Each assessed student counts once, using their best score across their latest company assessments. Select a company to see readiness for that target.</p>
     <div className="cohort-stats"><article><strong>{result.a.summary.total_students+(result.a.unregistered??0)}</strong> students on roster</article>
     <article><strong>{result.a.unregistered??0}</strong> awaiting registration</article><article><strong>{result.a.summary.assessed}</strong> assessed</article><article><strong>{result.a.summary.not_assessed}</strong> registered, awaiting assessment</article>
