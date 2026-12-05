@@ -14,6 +14,12 @@ export async function findByAuthUserId(authUserId) {
   return data;
 }
 
+export async function findByEmail(email) {
+  const { data, error } = await supabaseAdmin.from('students').select('auth_user_id').eq('email', email).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function insert(student) {
   const { data, error } = await supabaseAdmin
     .from('students')

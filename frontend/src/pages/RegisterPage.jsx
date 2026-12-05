@@ -68,7 +68,7 @@ export default function RegisterPage() {
         phone:    fields.phone.trim(),
         password: fields.password,
       });
-      setSuccess({ full_name: data.full_name, department: data.department });
+      setSuccess(data);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'VALIDATION_ERROR' && err.details) {
         // Map backend field errors to our error state
@@ -111,8 +111,8 @@ export default function RegisterPage() {
             Your account has been created for <strong>{success.department}</strong>.
           </p>
           <p className={styles.successBody}>
-            Check your email at <strong>{fields.email.trim()}</strong> and open
-            the confirmation link. Then log in with that email and password.
+            {success.email_confirmation_required === false ? 'You can log in now with your email and password.' : <>Check your email at <strong>{fields.email.trim()}</strong> and open
+            the confirmation link. Then log in with that email and password.</>}
           </p>
           <Link to="/login" className={styles.btnPrimary} style={{ marginTop: 'var(--space-2)', textAlign: 'center' }}>
             Log in

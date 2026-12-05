@@ -12,6 +12,11 @@ export async function login(req, res) {
   sendSuccess(res, await authService.login(req.validated.body));
 }
 
+export async function resendConfirmation(req, res) {
+  await authService.resendConfirmation(req.validated.body);
+  sendSuccess(res, { requested: true });
+}
+
 export async function refresh(req, res) {
   sendSuccess(res, await authService.refresh(req.validated.body));
 }

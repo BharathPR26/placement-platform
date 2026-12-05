@@ -16,6 +16,10 @@ export async function signUp({ email, password }) {
   return unwrap(await createAnonClient().auth.signUp({ email, password }));
 }
 
+export async function resendConfirmation(email) {
+  return unwrap(await createAnonClient().auth.resend({ type: 'signup', email }));
+}
+
 /** Writes app_metadata.role. Only the backend can do this (ADG 8). */
 export async function setUserRole(userId, role) {
   return unwrap(await supabaseAdmin.auth.admin.updateUserById(userId, { app_metadata: { role } }));
@@ -36,6 +40,14 @@ export async function createConfirmedUser({ email, password, role }) {
     }),
   );
   return data.user;
+}
+
+export async function confirmDemoStudent(userId, email) {
+  const admin = supabaseAdmin.auth.admin;
+  const { user } = unwrap(await admin.getUserById(userId));
+  if (user.email !== email || user.app_metadata?.role !== 'student') return false;
+  unwrap(await admin.updateUserById(userId, { email_confirm: true }));
+  return true;
 }
 
 export async function deleteUser(userId) {

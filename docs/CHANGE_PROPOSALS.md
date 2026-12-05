@@ -38,3 +38,5 @@ College admins can use PUT /api/admin/college-records/:id/email with previous_em
 ## v1.4 amendment to SDD 12 - College record search (implemented)
 
 To locate students across roster pages, GET /api/admin/college-records accepts optional search for a case-insensitive partial name or USN. Department scope applies to matches and totals before pagination. Existing requests keep their previous behavior.
+
+SDD 12 v1.5 adds AUTH_UNAVAILABLE (503) to distinguish upstream connection failures at login from invalid credentials. Successful login and existing error contracts remain compatible.

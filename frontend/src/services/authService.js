@@ -17,6 +17,10 @@ export async function register({ usn, email, phone, password }) {
   return data;
 }
 
+export async function resendConfirmation(email) {
+  await apiClient.post('/auth/resend-confirmation', { email });
+}
+
 /**
  * POST /api/auth/login
  * Body: { email, password }

@@ -171,3 +171,7 @@
   .loginIntro h2 { margin:.4rem 0; font-size:1.65rem; }.loginIntro br { display:none; }.loginIntro br::after{content:' ';}
   .loginIntro p { margin:0; max-width:42ch; font-size:.9rem; }.campus{display:none}
 }
+
+.page { background:radial-gradient(ellipse at top,#deefef,transparent 70%); border-radius:1.5rem; padding-inline:clamp(.35rem,2vw,1.5rem); }
+.card { max-width:29rem; border-top:4px solid #217566; box-shadow:0 16px 48px -22px #1b455d55; }
+.heading { color:#133e4f; }

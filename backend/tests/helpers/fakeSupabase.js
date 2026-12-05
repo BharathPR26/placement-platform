@@ -273,10 +273,16 @@ export function createFakeSupabase() {
     },
 
     admin: {
+      async getUserById(id) {
+        const user = users.get(id);
+        return user ? ok({ user: publicUser(user) }) : fail('User not found', 'user_not_found', 404);
+      },
+
       async updateUserById(id, attributes) {
         if (takeFault('setRole')) return fail('injected failure: updateUserById', 'unexpected_failure', 500);
         const user = users.get(id);
         if (!user) return fail('User not found', 'user_not_found', 404);
+        if (attributes.email_confirm) user.confirmed = true;
         user.app_metadata = { ...user.app_metadata, ...attributes.app_metadata };
         return ok({ user: publicUser(user) });
       },

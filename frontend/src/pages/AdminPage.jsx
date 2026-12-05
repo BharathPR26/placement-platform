@@ -3,6 +3,34 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import api from '../services/apiClient.js';
 const tabs={'college-records':'College records',companies:'Companies',users:'Staff users'};
 const defaults={min_cgpa:0,min_tenth_marks:0,min_twelfth_marks:0,max_backlogs:0,min_communication:1,min_projects:0,min_internships:0,min_certificates:0};
+function RegistrationInbox({record,onSaved}) {
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const sample=record.email.toLowerCase().endsWith('@demo.college.edu');
+  async function submit(event) {
+    event.preventDefault();
+    const email=new FormData(event.currentTarget).get('email').trim().toLowerCase();
+    if(email.endsWith('@demo.college.edu') || email===record.email.toLowerCase()) {
+      setError('Enter a different email address that the student can open.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const {data}=await api.put('/admin/college-records/'+record.id+'/email',{email,previous_email:record.email});
+      onSaved(data);
+    } catch(e) {
+      setError(e.details?.[0]?.message || e.message);
+    } finally { setBusy(false); }
+  }
+  return <div>{!sample && <small>Registration email: {record.email}</small>}
+    <details><summary>{sample?'Set registration email':'Change registration email'}</summary>
+      <form onSubmit={submit}><label>New inbox for {record.usn}
+        <input type="email" name="email" required maxLength={254} placeholder="Student’s own email" onChange={()=>setError('')}/>
+      </label><button disabled={busy}>{busy?'Saving…':'Save email'}</button>
+      {error && <p role="alert">{error}</p>}</form>
+    </details></div>;
+}
 function CompanyEditor({company,skills,busy,save}){
   const c=company||{};
   return <form onSubmit={e=>{e.preventDefault();const form=new FormData(e.currentTarget);
@@ -87,10 +115,10 @@ export default function AdminPage({department}){
     data.inserted+' inserted, '+data.updated+' updated.':'Saved');form?.reset();edit(null);refresh(v=>v+1);}
     catch(e){setMessage([e.message,...(e.details||[]).map(d=>(d.row?'Row '+d.row+' · ':'')+d.message)].join('\n'));}finally{setBusy(false);}
   }
-  return <section><h1>{department ? department+' students' : 'Administration'}</h1>{!department && <nav>{Object.entries(tabs).map(([k,v])=><button key={k} disabled={busy||tab===k} onClick={()=>{setSelected(null);setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>}
+  return <section className="admin-workbench"><h1>{department ? department+' students' : 'Administration'}</h1>{!department && <nav className="admin-tabs" aria-label="Administration sections">{Object.entries(tabs).map(([k,v])=><button key={k} aria-current={tab===k?'page':undefined} disabled={busy||tab===k} onClick={()=>{setSelected(null);setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>}
     <p role="status" style={{whiteSpace:'pre-line'}}>{message}</p><h2>{tabs[tab]}</h2>
-    {!department && tab==='college-records'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
-      <label>College records CSV (2 MB, 5,000 rows maximum) <input required name="file" type="file" accept=".csv"/></label><button disabled={busy}>Import records</button></form>}
+    {!department && tab==='college-records'&&<details className="import-panel"><summary>Import college records</summary><form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
+      <label>College records CSV (2 MB, 5,000 rows maximum) <input required name="file" type="file" accept=".csv"/></label><button disabled={busy}>Import records</button></form></details>}
     {tab==='college-records' && <form role="search" onSubmit={e=>{e.preventDefault();applySearch(draft);}}>
       <label>Find a student <input type="search" placeholder="Student name or USN" maxLength={100}
         value={draft} onChange={e=>setDraft(e.target.value)}/></label>
@@ -105,13 +133,17 @@ export default function AdminPage({department}){
         <option value="department_admin">Department admin</option><option value="tpo">Placement officer (college-wide)</option></select></label>
         {staffRole==='department_admin' && <label>Department (as listed in College records)<input name="department" required maxLength={200}/></label>}<button>Create account</button></fieldset></form>}
     {tab==='companies'&&skills&&<CompanyEditor key={(company?.id||'new')+'-'+revision} company={company} skills={skills} busy={busy} save={save}/>}
-    {result?<>{tab==='college-records' ? <div style={{overflowX:'auto'}}><table><thead><tr>
-      {['Student','USN','Department','Email','Batch','Semester','CGPA','10th marks','12th marks','Backlogs','Account'].map(h=><th key={h}>{h}</th>)}
+    {result?<>{tab==='college-records' ? <div className="directory"><table aria-label="College records"><thead><tr>
+      {['Student','Department','Academic record','Account'].map(h=><th scope="col" key={h}>{h}</th>)}
       </tr></thead><tbody>{result.data.map(r=><tr key={r.id}>
-        {['full_name','usn','department','email','batch_year','semester','cgpa','tenth_marks','twelfth_marks','backlog_count'].map(k=><td key={k}>{r[k]}</td>)}<td>{r.claimed?<button onClick={()=>setSelected(r)}>View profile</button>:department?'Unclaimed':<details><summary>Set registration email</summary>
-        <form onSubmit={e=>{e.preventDefault();const form=e.currentTarget;save('put','/admin/college-records/'+r.id+'/email',{email:new FormData(form).get('email'),previous_email:r.email},form);}}>
-          <label>Student inbox for {r.usn}<input type="email" name="email" required maxLength={254}/></label>
-          <button disabled={busy}>Save email</button></form></details>}</td>
+        <td><div className="student-cell"><span className="student-initial" aria-hidden="true">{r.full_name?.trim()[0]}</span><div><strong>{r.full_name}</strong><small>{r.usn}</small><small>{r.email}</small></div></div></td>
+        <td><strong>{r.department}</strong><small>Batch {r.batch_year}</small></td>
+        <td><details><summary>CGPA {r.cgpa}</summary><dl className="academic-values">
+          {[['Semester',r.semester],['10th marks',r.tenth_marks],['12th marks',r.twelfth_marks],['Backlogs',r.backlog_count]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl></details></td><td>{r.claimed?<button onClick={()=>setSelected(r)}>View profile</button>:department?'Unclaimed':<RegistrationInbox key={r.email} record={r} onSaved={saved=>{
+          setResult(current=>current && ({...current,data:current.data.map(row=>row.id===saved.id?{...row,email:saved.email}:row)}));
+          setMessage('Registration email saved for '+r.usn+': '+saved.email);
+        }}/>}</td>
       </tr>)}</tbody></table></div> : <ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?[r.role.replace('_',' '),r.department].filter(Boolean).join(' / '):r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
     {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>}{!result.data.length&&<p>No records.</p>}
     {tab==='college-records' && selected && <ProfileDialog record={selected} onClose={()=>setSelected(null)}/>}

@@ -11,6 +11,8 @@ import * as tpoUsers from '../models/tpoUsers.model.js';
  * this service only decides what its results mean for the client.
  */
 
+const demoStudents = env.NODE_ENV === 'development' && env.DEMO_STUDENT_LOGIN;
+
 const ROLES = ['student', 'tpo', 'admin', 'department_admin'];
 
 // ---------- Supabase error helpers ----------
@@ -159,12 +161,15 @@ function assertAllowedEmailDomain(email) {
 
 /**
  * Step 4: create the Supabase account and give it the student role.
- * Student registration requires email confirmation in every environment.
+ * Local demo students can sign in without receiving an email.
  */
 async function createStudentAccount({ email, password }) {
 
   let data;
   try {
+    if (demoStudents) {
+      return await authUsers.createConfirmedUser({ email, password, role: 'student' });
+    }
     data = await authUsers.signUp({ email, password });
   } catch (error) {
     throw mapSignUpError(error);
@@ -275,6 +280,7 @@ export async function register({ usn, email, phone, password }) {
 
   // 6. Student summary. No tokens are issued at registration.
   return {
+    ...(demoStudents && { email_confirmation_required: false }),
     student_id: student.id,
     usn: student.usn,
     full_name: student.full_name,
@@ -286,15 +292,39 @@ export async function register({ usn, email, phone, password }) {
 
 // ---------- Session (SDD 6.3) ----------
 
+export async function resendConfirmation({ email }) {
+  try {
+    await authUsers.resendConfirmation(email);
+  } catch (error) {
+    throw mapSignUpError(error);
+  }
+}
+
+async function signInStudentDemoAware(credentials) {
+  try {
+    return await authUsers.signInWithPassword(credentials);
+  } catch (error) {
+    if (!demoStudents || error.code !== 'email_not_confirmed') throw error;
+    const student = await students.findByEmail(credentials.email);
+    if (!student || !await authUsers.confirmDemoStudent(student.auth_user_id, credentials.email)) throw error;
+    return authUsers.signInWithPassword(credentials);
+  }
+}
+
 export async function login({ email, password }) {
   let data;
+  let identity;
   try {
-    data = await authUsers.signInWithPassword({ email, password });
+    data = await signInStudentDemoAware({ email, password });
+    identity = await resolveIdentity(data.user);
   } catch (error) {
+    if (error?.name === 'AuthRetryableFetchError' || /fetch failed|failed to fetch/i.test(error?.message ?? '')) {
+      throw new AppError('AUTH_UNAVAILABLE', 'PlaceIQ could not reach Supabase. Check the backend internet connection and try again.');
+    }
+    if (data) throw error;
     throw mapSignInError(error);
   }
 
-  const identity = await resolveIdentity(data.user);
   return {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,

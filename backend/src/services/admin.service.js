@@ -20,6 +20,9 @@ export async function list(kind,q,identity){
   return {data,meta:{...q,total:result.count}};
 }
 export async function updateRegistrationEmail(id,{previous_email,email}){
+  if(email===previous_email || email.endsWith('@demo.college.edu')) {
+    throw new AppError('VALIDATION_ERROR','Enter a different email address that the student can open.');
+  }
   const record=checked(await model.updateRegistrationEmail(id,previous_email,email));
   if(!record) throw new AppError('VALIDATION_ERROR','The record changed or is already claimed. Refresh College records.');
   return record;

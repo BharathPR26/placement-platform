@@ -1,9 +1,9 @@
 /**
- * LoginPage — src/pages/LoginPage.jsx
+ * LoginPage â€” src/pages/LoginPage.jsx
  *
  * Fields: email, password (with show/hide toggle).
  * On success: stores tokens, redirects to ?next= or /account.
- * No "Forgot password" link — that endpoint does not exist (ADG 13).
+ * No "Forgot password" link â€” that endpoint does not exist (ADG 13).
  */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -12,10 +12,11 @@ import { BrandMark, homeFor } from '../components/WorkspaceShell.jsx';
 import FormField from '../components/FormField/FormField.jsx';
 import { formatError } from '../utils/formatError.js';
 import { ApiError } from '../services/apiClient.js';
+import { resendConfirmation } from '../services/authService.js';
 import styles from './AuthPage.module.css';
 
 export default function LoginPage() {
-  useEffect(() => { document.title = 'Log in — PlaceIQ'; }, []);
+  useEffect(() => { document.title = 'Log in â€” PlaceIQ'; }, []);
 
   const { login } = useAuth();
   const navigate  = useNavigate();
@@ -28,6 +29,23 @@ export default function LoginPage() {
   const [passErr, setPassErr]     = useState(null);
   const [globalError, setGlobalError] = useState(null);
   const [submitting, setSubmitting]   = useState(false);
+
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [resending, setResending] = useState(false);
+  const [resendStatus, setResendStatus] = useState('');
+
+  async function handleResend() {
+    setResending(true);
+    setResendStatus('');
+    try {
+      await resendConfirmation(pendingEmail);
+      setResendStatus('Check your inbox and spam folder. Open the latest confirmation link, then log in.');
+    } catch (err) {
+      setResendStatus(formatError(err));
+    } finally {
+      setResending(false);
+    }
+  }
 
   // Where to go after a successful login
   const params  = new URLSearchParams(location.search);
@@ -42,6 +60,8 @@ export default function LoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     clearErrors();
+    setPendingEmail('');
+    setResendStatus('');
 
     // Minimal client-side presence checks
     let hasError = false;
@@ -64,6 +84,7 @@ export default function LoginPage() {
         });
         requestAnimationFrame(() => { document.querySelector('[aria-invalid="true"]')?.focus(); });
       } else {
+        if (err.code === 'EMAIL_NOT_CONFIRMED') setPendingEmail(email.trim().toLowerCase());
         setGlobalError(formatError(err));
       }
     } finally {
@@ -94,6 +115,15 @@ export default function LoginPage() {
           </div>
         )}
 
+        {pendingEmail && (
+          <div>
+            <button type="button" disabled={resending} onClick={handleResend}>
+              {resending ? 'Sending…' : 'Resend confirmation email'}
+            </button>
+            <p role="status">{resendStatus}</p>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} noValidate className={styles.form}>
           <FormField
             id="login-email"
@@ -101,7 +131,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => { setEmail(e.target.value); setEmailErr(null); setGlobalError(null); }}
+            onChange={(e) => { setPendingEmail(''); setEmail(e.target.value); setEmailErr(null); setGlobalError(null); }}
             error={emailErr}
             inputProps={{ required: true, inputMode: 'email' }}
           />
@@ -134,7 +164,7 @@ export default function LoginPage() {
             disabled={submitting}
             aria-busy={submitting}
           >
-            {submitting ? 'Logging in…' : 'Log in'}
+            {submitting ? 'Logging inâ€¦' : 'Log in'}
           </button>
         </form>
       </div>

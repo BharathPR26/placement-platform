@@ -106,3 +106,6 @@
 .destinations a::after { content: '\2192'; }
 .destinations a:first-child { background: var(--color-brand-700); color: white; }
 .destinations a:hover { box-shadow: var(--shadow-sm); text-decoration: underline; }
+
+.card { border-top:4px solid #217566; box-shadow:0 16px 48px -22px #1b455d55; }
+.avatar {background:#dcf1eb;color:#175d50;}

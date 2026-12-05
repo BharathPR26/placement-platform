@@ -967,3 +967,6 @@ The college admin can update the inbox for an unclaimed college record using PUT
 ## v1.4 amendment to SDD 12 - College record search (implemented)
 
 To locate students across roster pages, GET /api/admin/college-records accepts optional search for a case-insensitive partial name or USN. Department scope applies to matches and totals before pagination. Existing requests keep their previous behavior.
+
+## SDD 12 v1.5 - Login availability
+POST /api/auth/login returns AUTH_UNAVAILABLE (503) when the backend cannot reach the authentication or account data service.

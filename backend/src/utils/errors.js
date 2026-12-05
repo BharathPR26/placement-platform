@@ -20,6 +20,7 @@ export const ERROR_STATUS = Object.freeze({
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
   ML_UNAVAILABLE: 503,
+  AUTH_UNAVAILABLE: 503,
 });
 
 /**

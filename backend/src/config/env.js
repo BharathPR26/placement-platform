@@ -22,6 +22,7 @@ const commaList = (value) =>
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    DEMO_STUDENT_LOGIN: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     CORS_ORIGIN: z
       .string()

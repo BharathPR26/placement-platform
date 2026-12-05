@@ -158,3 +158,55 @@
 }
 .student-profile-dialog::backdrop { background: rgb(15 34 58 / 48%); }
 .student-profile-dialog header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+
+/* Workspace surfaces and navigation */
+.portal { background:linear-gradient(160deg,#eaf1f7 0,#f6f8fb 32rem); }
+.portal-bar { box-shadow:0 2px 16px #102d4210; }
+.portal-brand svg { background:#123e52; color:white; border-radius:.65rem; padding:.3rem; width:2.35rem; height:2.35rem; }
+.portal-rail { background:linear-gradient(172deg,#112c42,#103d4b); border:0; }
+.portal-rail nav a,.portal-rail button { color:#dcebf1; }
+.portal-rail nav .active { color:white; background:#235366; box-shadow:inset 3px 0 #70dfcd; }
+.portal-rail nav a:hover,.portal-rail button:hover { background:#204859; color:white; }
+.portal-rail nav svg { flex-shrink:0; }
+.portal-content .placement-workspace { color:#203749; }
+.placement-workspace h1 { font-weight:750; line-height:1.13; }
+.portal-content :is(.panel,.metric-grid article,.cohort-stats article,.company-grid article,fieldset,.filter-grid,.report-head,.history-ledger li a) { border-color:#d5e2e8; box-shadow:0 8px 26px -18px #173d59; }
+.placement-workspace :is(button,.workspace-action) { border-radius:.65rem; font-weight:650; }
+.placement-workspace :is(button,.workspace-action):hover:not(:disabled) { filter:brightness(.94); }
+.placement-workspace :is(input,textarea,select) { border-radius:.6rem; border-color:#a6bbc7; }
+.company-mark,.status-pill { background:#e2f4ef; color:#166454; }
+.company-grid article { border-top:3px solid #257761; }
+.metric-grid article,.report-head { background:linear-gradient(110deg,#fff 55%,#eff8f7); }
+.chart-row progress,.completion progress { accent-color:#137866; }
+.timeline { border-color:#9acbc1; }.timeline section::before {background:#197c69;}
+.placement-workspace fieldset legend { color:#195952; }
+.record-fields dd,.directory { font-variant-numeric:tabular-nums; }
+.admin-workbench .admin-tabs { display:flex; flex-wrap:wrap; gap:.25rem; width:fit-content; padding:.3rem; background:#e3ebf0; border-radius:.85rem; }
+.admin-tabs button { margin:0; border:0; background:transparent; color:#365263; }
+.admin-tabs button[aria-current] { background:white; color:#144b53; opacity:1; box-shadow:0 2px 6px #16374820; }
+.admin-workbench > [role=status]:empty { display:none; }
+.import-panel { border:1px dashed #a5bac5; border-radius:.8rem; background:#f8fbfc; padding:.3rem 1rem; }
+.import-panel summary,.directory summary { color:#155a65; }
+.admin-workbench form[role=search] { display:flex; align-items:end; flex-wrap:wrap; gap:.6rem; padding:1rem; background:white; border:1px solid #d5e2e8; border-radius:.9rem; }
+.admin-workbench form[role=search] label { flex:1 1 15rem; max-width:36rem; margin:0; font-weight:600; }
+.admin-workbench form[role=search] button { margin:0; }
+.directory { overflow:auto; border:1px solid #d5e2e8; border-radius:1rem; background:white; }
+.directory table { display:table; border-radius:0; }
+.directory th { background:#eaf1f4; color:#435e6c; font-size:.8rem; }
+.directory td { vertical-align:middle; }
+.directory td strong,.directory td small { display:block; }
+.directory td small { color:#4f6877; overflow-wrap:anywhere; }
+.directory td details { margin:0; }
+.directory tbody tr:hover { background:#f5faf9; }
+.student-cell { display:flex; align-items:center; gap:.75rem; }
+.student-initial { flex:none; display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:.8rem; background:#e2f2ee; color:#14604f; font-weight:700; }
+.academic-values > div { justify-content:space-between; }
+@media(max-width:680px) {
+  .directory { border:0; overflow:visible; background:transparent; }
+  .directory table,.directory tbody {display:block; background:transparent;}
+  .directory thead {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;}
+  .directory tbody tr {display:grid; grid-template-columns:1fr; background:white; border:1px solid #d5e2e8; border-radius:.9rem; padding:1rem; margin-bottom:.75rem;}
+  .directory td {display:block; border:0; padding:.25rem 0;}
+  .directory td:first-child {padding-bottom:.7rem; border-bottom:1px solid #e2ebee; margin-bottom:.4rem;}
+  .directory summary {min-height:44px;}
+}

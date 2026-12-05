@@ -7,7 +7,7 @@ jest.unstable_mockModule('../src/config/supabase.js', () => fake.module);
 
 const { env: baseEnv } = await import('../src/config/env.js');
 jest.unstable_mockModule('../src/config/env.js', () => ({
-  env: Object.freeze({ ...baseEnv, NODE_ENV: 'development' }),
+  env: Object.freeze({ ...baseEnv, NODE_ENV: 'development', DEMO_STUDENT_LOGIN: true }),
 }));
 
 const { createApp } = await import('../src/app.js');
@@ -35,7 +35,7 @@ describe('POST /api/auth/register (development mode)', () => {
     });
   });
 
-  test('creates a student and requires confirmation before login in development', async () => {
+  test('creates a student and allows immediate password login in development', async () => {
     const res = await register({
       usn: record.usn,
       email: record.email,
@@ -53,12 +53,25 @@ describe('POST /api/auth/register (development mode)', () => {
     });
 
     const authUser = fake.userByEmail('nikhil.rao@demo.college.edu');
-    expect(authUser.confirmed).toBe(false);
+    expect(authUser.confirmed).toBe(true);
     expect(authUser.app_metadata.role).toBe('student');
 
     const loginRes = await login({ email: record.email, password: 'StrongPass1' });
-    expect(loginRes.status).toBe(403);
-    expect(loginRes.body.error.code).toBe('EMAIL_NOT_CONFIRMED');
+    expect(loginRes.status).toBe(200);
+  });
+
+  test('demo service supports new and previously pending student accounts', async () => {
+    const service = await import('../src/services/auth.service.js');
+    const credentials = { email: record.email, password: 'DemoPassword1' };
+    const result = await service.register({ ...credentials, phone: '1234567890', usn: record.usn });
+    expect(result.email_confirmation_required).toBe(false);
+    expect((await service.login(credentials)).user.student_id).toBe(result.student_id);
+    const user = fake.userByEmail(record.email);
+    user.confirmed = false;
+    await expect(service.login({ ...credentials, password: 'wrong' })).rejects.toThrow();
+    expect(user.confirmed).toBe(false);
+    expect((await service.login(credentials)).user.student_id).toBe(result.student_id);
+    expect(user.confirmed).toBe(true);
   });
 
   test('rejects an email already registered in Auth with 409 EMAIL_ALREADY_REGISTERED', async () => {

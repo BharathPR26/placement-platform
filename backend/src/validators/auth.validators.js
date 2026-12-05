@@ -34,4 +34,6 @@ export const loginBody = z
   .object({ email, password: z.string().min(1, 'Password is required').max(72) })
   .strict();
 
+export const confirmationBody = z.object({ email }).strict();
+
 export const refreshBody = z.object({ refresh_token: z.string().min(1, 'refresh_token is required') }).strict();
