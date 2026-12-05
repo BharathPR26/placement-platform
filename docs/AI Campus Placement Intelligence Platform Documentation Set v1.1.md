@@ -963,3 +963,7 @@ POST /api/admin/users accepts tpo or department_admin. A department admin requir
 
 ## v1.3 amendment to SDD 12 — Registration email correction
 The college admin can update the inbox for an unclaimed college record using PUT /api/admin/college-records/:id/email. The strict request contains email and previous_email. The response contains id and email. A stale record or claimed account rejects the change. Student registration still requires the roster email and mailbox confirmation.
+
+## v1.4 amendment to SDD 12 - College record search (implemented)
+
+To locate students across roster pages, GET /api/admin/college-records accepts optional search for a case-insensitive partial name or USN. Department scope applies to matches and totals before pagination. Existing requests keep their previous behavior.

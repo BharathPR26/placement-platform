@@ -30,9 +30,14 @@ function mapSignUpError(error) {
       { field: 'password', location: 'body', message: error.message },
     ]);
   }
-  if (['email_address_invalid', 'email_address_not_authorized'].includes(error?.code)) {
+  if (error?.code === 'email_address_not_authorized') {
     return new AppError('VALIDATION_ERROR', 'Request validation failed', [
-      { field: 'email', location: 'body', message: 'The email service rejected this recipient. Ask your college admin to check the registration email and confirmation email delivery settings.' },
+      { field: 'email', location: 'body', message: 'The mail provider only allows certain recipients. Ask the project admin to configure Supabase SMTP for student email delivery before trying again.' },
+    ]);
+  }
+  if (error?.code === 'email_address_invalid') {
+    return new AppError('VALIDATION_ERROR', 'Request validation failed', [
+      { field: 'email', location: 'body', message: 'The mail provider rejected this address. Ask your college admin to save an inbox you can open on your college record, then register with that email.' },
     ]);
   }
   return error;

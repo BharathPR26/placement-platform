@@ -111,9 +111,8 @@ export default function RegisterPage() {
             Your account has been created for <strong>{success.department}</strong>.
           </p>
           <p className={styles.successBody}>
-            Check your email and click the confirmation link to activate your
-            account, then log in. (In local development mode, your demo account
-            is activated immediately and ready to log in.)
+            Check your email at <strong>{fields.email.trim()}</strong> and open
+            the confirmation link. Then log in with that email and password.
           </p>
           <Link to="/login" className={styles.btnPrimary} style={{ marginTop: 'var(--space-2)', textAlign: 'center' }}>
             Log in
@@ -159,7 +158,7 @@ export default function RegisterPage() {
             onChange={set('email')}
             error={errors.email}
             hint={fields.email.trim().toLowerCase().endsWith('@demo.college.edu')
-              ? 'Demo records use sample addresses. Ask the college admin to put an inbox you can open on your record so you can confirm your account.'
+              ? 'This is a sample address. Ask the college admin to open Administration → College records, find your USN and choose Set registration email. Once they save your own email there, enter it here.'
               : 'Use the email listed against your USN in the college records.'}
             inputProps={{ required: true, inputMode: 'email' }}
           />

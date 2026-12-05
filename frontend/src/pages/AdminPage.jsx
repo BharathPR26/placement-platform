@@ -65,10 +65,20 @@ export function DepartmentRecords(){
 
 export default function AdminPage({department}){
   const [selected,setSelected]=useState(null);
+  const [draft,setDraft]=useState(''),[search,setSearch]=useState('');
+  const [listError,setListError]=useState('');
+  function applySearch(value){
+    setSearch(value.trim());
+    setPage(1);
+    setSelected(null);
+  }
   const [staffRole,setStaffRole]=useState('department_admin');
   const [tab,setTab]=useState('college-records'),[page,setPage]=useState(1),[result,setResult]=useState(null);
   const [company,edit]=useState(null),[skills,setSkills]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[revision,refresh]=useState(0);
-  useEffect(()=>{let active=true;setResult(null);api.get('/admin/'+tab,{params:{page}}).then(r=>active&&setResult(r)).catch(e=>active&&setMessage(e.message));return()=>{active=false;};},[tab,page,revision]);
+  useEffect(()=>{let active=true;setResult(null);setListError('');
+    const params={page};
+    if(tab==='college-records' && search) params.search=search;
+    api.get('/admin/'+tab,{params}).then(r=>active&&setResult(r)).catch(e=>active&&setListError(e.message));return()=>{active=false;};},[tab,page,revision,search]);
   useEffect(()=>{if(tab!=='companies')return;let active=true;async function load(){const items=[];for(let p=1;;p++){
     const r=await api.get('/skills',{params:{page:p,page_size:100}});items.push(...r.data);if(items.length>=r.meta.total||r.data.length===0)break;
   }if(active)setSkills(items);}load().catch(e=>active&&setMessage(e.message));return()=>{active=false;};},[tab]);
@@ -81,6 +91,13 @@ export default function AdminPage({department}){
     <p role="status" style={{whiteSpace:'pre-line'}}>{message}</p><h2>{tabs[tab]}</h2>
     {!department && tab==='college-records'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
       <label>College records CSV (2 MB, 5,000 rows maximum) <input required name="file" type="file" accept=".csv"/></label><button disabled={busy}>Import records</button></form>}
+    {tab==='college-records' && <form role="search" onSubmit={e=>{e.preventDefault();applySearch(draft);}}>
+      <label>Find a student <input type="search" placeholder="Student name or USN" maxLength={100}
+        value={draft} onChange={e=>setDraft(e.target.value)}/></label>
+      <button type="submit">Search</button>
+      {(draft || search) && <button type="button" onClick={()=>{setDraft('');applySearch('');}}>Clear</button>}
+    </form>}
+    {tab==='college-records' && result && search && <p role="status">{result.meta.total} matching student records for “{search}”</p>}
     {tab==='users'&&<form onSubmit={e=>{e.preventDefault();save('post','/admin/users',Object.fromEntries(new FormData(e.currentTarget)),e.currentTarget);}}>
       <fieldset disabled={busy}><legend>Create staff account</legend>{['full_name','email','password'].map(k=><label key={k}>{k.replace('_',' ')}
       <input required name={k} type={k==='full_name'?'text':k} autoComplete={k==='password'?'new-password':'off'}/></label>)}
@@ -98,5 +115,5 @@ export default function AdminPage({department}){
       </tr>)}</tbody></table></div> : <ul>{result.data.map(r=><li key={r.id}>{r.full_name||r.name} · {tab==='companies'?r.role_title:tab==='users'?[r.role.replace('_',' '),r.department].filter(Boolean).join(' / '):r.usn+' · '+(r.claimed?'claimed':'unclaimed')}
     {tab==='companies'&&<button onClick={()=>edit(r)}>Edit {r.name}</button>}</li>)}</ul>}{!result.data.length&&<p>No records.</p>}
     {tab==='college-records' && selected && <ProfileDialog record={selected} onClose={()=>setSelected(null)}/>}
-    {result.meta.total>20&&<nav><button disabled={page===1} onClick={()=>{setSelected(null);setPage(page-1);}}>Previous</button><button disabled={page*20>=result.meta.total} onClick={()=>{setSelected(null);setPage(page+1);}}>Next</button></nav>}</>:<p>Loading list…</p>}</section>;
+    {result.meta.total>20&&<nav><button disabled={page===1} onClick={()=>{setSelected(null);setPage(page-1);}}>Previous</button><button disabled={page*20>=result.meta.total} onClick={()=>{setSelected(null);setPage(page+1);}}>Next</button></nav>}</>:listError?<p role="alert">{listError}</p>:<p>Loading list…</p>}</section>;
 }

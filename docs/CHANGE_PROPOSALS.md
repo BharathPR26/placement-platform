@@ -34,3 +34,7 @@ The college owner requested one college-wide administrator and department-specif
 
 ## Registration inbox correction (v1.3)
 College admins can use PUT /api/admin/college-records/:id/email with previous_email and email to correct an unclaimed record. The write matches the previous email and unclaimed status atomically. This additive extension to SDD 12 allows sample addresses to be replaced with reachable inboxes while retaining email confirmation.
+
+## v1.4 amendment to SDD 12 - College record search (implemented)
+
+To locate students across roster pages, GET /api/admin/college-records accepts optional search for a case-insensitive partial name or USN. Department scope applies to matches and totals before pagination. Existing requests keep their previous behavior.
