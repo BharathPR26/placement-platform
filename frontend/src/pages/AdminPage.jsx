@@ -149,7 +149,7 @@ export default function AdminPage({department}){
     data.inserted+' inserted, '+data.updated+' updated.':'Saved');form?.reset();edit(null);refresh(v=>v+1);}
     catch(e){setMessage([e.message,...(e.details||[]).map(d=>(d.row?'Row '+d.row+' · ':'')+d.message)].join('\n'));}finally{setBusy(false);}
   }
-  return <section className="admin-workbench"><h1>{department ? department+' students' : 'Administration'}</h1>{!department && <nav className="admin-tabs" aria-label="Administration sections">{Object.entries(tabs).map(([k,v])=><button key={k} aria-current={tab===k?'page':undefined} disabled={busy||tab===k} onClick={()=>{setSelected(null);setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>}
+  return <section className="admin-workbench"><h1>{department ? department+' students' : 'Administration'}</h1>{!department && <nav className="admin-tabs" aria-label="Administration sections">{Object.entries(tabs).map(([k,v])=><button key={k} aria-current={tab===k?'page':undefined} disabled={busy||tab===k} onClick={()=>{setSelected(null);setResult(null);setListError('');setTab(k);setPage(1);setMessage('');edit(null);}}>{v}</button>)}</nav>}
     <p role="status" style={{whiteSpace:'pre-line'}}>{message}</p><h2>{tabs[tab]}</h2>
     {!department && tab==='college-records'&&<details className="import-panel"><summary>Import college records</summary><form onSubmit={e=>{e.preventDefault();save('post','/admin/college-records/import',new FormData(e.currentTarget),e.currentTarget);}}>
       <label>College records CSV (2 MB, 5,000 rows maximum) <input required name="file" type="file" accept=".csv"/></label><button disabled={busy}>Import records</button></form></details>}
