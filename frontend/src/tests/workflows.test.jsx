@@ -35,6 +35,17 @@ describe('role workflows',()=>{
   expect(screen.getByText('students on roster')).toHaveTextContent('9');
   expect(screen.queryByLabelText('department')).toBeNull();
  });
+ it('opens Staff users after Companies has loaded',async()=>{
+  api.get.mockImplementation(async path=>({data:path==='/admin/companies'
+    ? [{id:'company',name:'Sample Company',role_title:'Engineer'}]
+    : path==='/admin/users' ? [{id:'staff',full_name:'Sample Officer',role:'tpo'}] : [],meta:{total:1}}));
+  mount(<AdminPage/>);
+  fireEvent.click(screen.getByRole('button',{name:'Companies'}));
+  await screen.findByRole('button',{name:'Edit Sample Company'});
+  fireEvent.click(screen.getByRole('button',{name:'Staff users'}));
+  expect(await screen.findByText(/Sample Officer/)).toBeInTheDocument();
+  expect(screen.getByText('Create staff account')).toBeInTheDocument();
+ });
  it('opens staff creation from the admin panel',async()=>{
   api.get.mockResolvedValue({data:[],meta:{total:0}});mount(<AdminPage/>);fireEvent.click(screen.getByRole('button',{name:'Staff users'}));
   expect(await screen.findByText('Create staff account')).toBeInTheDocument();
