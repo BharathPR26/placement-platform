@@ -1,0 +1,2 @@
+a.portal-back{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #ccd9e2;border-radius:12px;font-size:24px;line-height:1;text-decoration:none;color:#164673;background:white;margin-bottom:8px}
+a.portal-back:is(:focus-visible,:hover){background:#e7f6f4;color:#075f5b}

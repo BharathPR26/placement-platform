@@ -33,6 +33,35 @@ describe('apiClient', () => {
     expect(data).toEqual({ status: 'ok' });
   });
 
+  it('shares dashboard calculations until inputs, account or profile change', async () => {
+    tokenStore.setTokens('first','refresh');
+    mockFetch({success:true,data:{overall_readiness:{score:40}}});
+    const scores={scores:[{skill:'Java',score:50}]};
+    await Promise.all([apiClient.post('/dashboard/student',scores),apiClient.post('/dashboard/practice',scores)]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await apiClient.post('/dashboard/practice',{scores:[{skill:'Java',score:90}]});
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await apiClient.put('/profile/portfolio',{projects:[]});
+    await apiClient.post('/dashboard/practice',scores);
+    expect(fetch).toHaveBeenCalledTimes(4);
+    tokenStore.setTokens('second','refresh2');
+    await apiClient.post('/dashboard/practice',scores);
+    expect(fetch).toHaveBeenCalledTimes(5);
+  });
+
+  it('retries failed reads and expires successful ones after one minute',async()=>{
+    tokenStore.setTokens('expiry','refresh');
+    mockFetch({success:true,data:[]});
+    fetch.mockRejectedValueOnce(Error('unavailable'));
+    await expect(apiClient.get('/skills')).rejects.toMatchObject({code:'NETWORK_ERROR'});
+    await apiClient.get('/skills');
+    await apiClient.get('/skills');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.spyOn(Date,'now').mockReturnValue(Date.now()+61000);
+    await apiClient.get('/skills');
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it('returns meta from a paginated success envelope', async () => {
     mockFetch({
       success: true,

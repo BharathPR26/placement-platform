@@ -51,17 +51,17 @@ const HOW_IT_WORKS = [
   {
     icon: <IconTarget />,
     q:    'Am I ready for this company?',
-    desc: 'Get a company-specific readiness score powered by an ML model trained on placement patterns. Know exactly where you stand before you apply.',
+    desc: 'Compare your preparation with company requirements. The model was trained on synthetic data. Scores are practice estimates, not hiring probabilities.',
   },
   {
     icon: <IconBarChart />,
     q:    'Why did I get this score?',
-    desc: 'See the top factors — positive and negative — that drove your score. No black box: every prediction comes with a plain-English explanation.',
+    desc: 'See how your skills, projects and experience contribute to your preparation.',
   },
   {
     icon: <IconSearch />,
     q:    'What am I missing?',
-    desc: 'A skill-gap analysis compares your profile against the company\'s requirements and surfaces exactly what you still need — by skill, project count, CGPA and more.',
+    desc: 'Find skills to improve and check academic eligibility separately. Marks and backlogs do not change your readiness score.',
   },
   {
     icon: <IconMap />,
@@ -74,10 +74,10 @@ const HOW_IT_WORKS = [
 const STUDENT_FEATURES = [
   'Company-specific readiness score with an ML-based prediction',
   'Skill-gap breakdown: required vs preferred, technical vs soft',
-  'AI-generated 4-week learning roadmap',
+  'Personalised four-week learning roadmap',
   'Auto-loaded academic data — no re-entering your marks',
   'Certificate upload and profile completion tracker',
-  'Full prediction history saved for every company',
+  'Saved reports and separate progress charts for each company',
 ];
 
 const TPO_FEATURES = [
@@ -102,9 +102,7 @@ export default function LandingPage() {
           before the drive begins
         </h1>
         <p className={styles.heroSubtitle}>
-          PlaceIQ gives every student a company-specific score, a plain-English
-          explanation, a skill-gap analysis and a personalised roadmap — built on
-          machine learning, not guesswork.
+          Check your overall readiness, compare companies and get a four-week plan based on your skill gaps.
         </p>
 
         <div className={styles.heroCta}>

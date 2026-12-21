@@ -1,0 +1,29 @@
+.practice .practice-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.practice .panel {margin:0 0 1rem;min-width:0}
+.practice .practice-grid .panel {margin:0}
+.practice h2 {font-size:1.18rem;overflow-wrap:anywhere}
+.practice fieldset {border:1px solid #c8d4e3;border-radius:12px;margin:1.25rem 0;padding:1rem;min-width:0}
+.practice legend {font-weight:600;padding:0 .3rem}
+.practice label {display:flex;align-items:center;gap:.75rem;padding:.45rem 0;cursor:pointer;flex-wrap:wrap}
+.practice input[type=radio] {width:1.1rem;height:1.1rem;margin:0}
+.practice button {margin:.25rem .5rem .25rem 0;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.practice button.secondary {background:transparent;color:inherit;border:1px solid #9aaec5}
+.practice button:disabled {opacity:.5;cursor:default}
+.practice audio {display:block;max-width:100%;margin:1rem 0}
+.practice summary {cursor:pointer;margin-top:.75rem}
+.practice pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#edf4ff;color:#153257;padding:1rem;border-radius:8px}
+
+.practice .quiz-progress {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:#edf7f6;color:#10404b;padding:.85rem;border-radius:.75rem}
+.practice .quiz-progress progress{accent-color:#087767;flex:1 1 9rem}
+.practice fieldset small{color:#155b63;font-weight:650}
+.practice fieldset label:has(input:checked){background:#e5f6f3;border-radius:.5rem}
+.practice textarea{width:100%;font:1rem/1.55 Consolas,monospace;tab-size:2}
+.practice .exercise-nav button{min-width:2.5rem}
+.practice .exercise-nav [aria-current]{outline:2px solid #07685e;outline-offset:2px}
+.practice fieldset label{overflow-wrap:anywhere;min-width:0}
+.practice .portfolio :is(input,select,textarea),.practice audio{
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+.practice .portfolio input[type=file]{width:100%}

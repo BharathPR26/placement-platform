@@ -18,7 +18,7 @@ const EMPTY = { usn: '', email: '', phone: '', password: '', confirmPassword: ''
 const EMPTY_ERRORS = { usn: null, email: null, phone: null, password: null, confirmPassword: null };
 
 export default function RegisterPage() {
-  useEffect(() => { document.title = 'Create account — PlaceIQ'; }, []);
+  useEffect(() => { document.title = 'Create account — Placement Predictor'; }, []);
 
   const { register } = useAuth();
 
@@ -159,7 +159,7 @@ export default function RegisterPage() {
             error={errors.email}
             hint={fields.email.trim().toLowerCase().endsWith('@demo.college.edu')
               ? 'This is a sample address. Ask the college admin to open Administration → College records, find your USN and choose Set registration email. Once they save your own email there, enter it here.'
-              : 'Use the email listed against your USN in the college records.'}
+              : 'Your USN and email must already be on the college list. Ask your placement officer if your record is missing.'}
             inputProps={{ required: true, inputMode: 'email' }}
           />
 

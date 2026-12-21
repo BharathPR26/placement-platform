@@ -5,17 +5,17 @@ export function headers(_req,res,next){
     'Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"});
   next();
 }
-export function rateLimit({limit=240,windowMs=60000}={}){
+export function rateLimit({limit=240,windowMs=60000,key=req=>req.ip}={}){
   const clients=new Map();
   let resetAt=Date.now()+windowMs;
   return (req,res,next)=>{
     const now=Date.now();
     if(now>=resetAt){clients.clear();resetAt=now+windowMs;}
-    const ip=req.ip, count=(clients.get(ip)||0)+1;
+    const client=key(req), count=(clients.get(client)||0)+1;
     if(count>limit){
       res.set('Retry-After',String(Math.ceil((resetAt-now)/1000)));
       return next(new AppError('RATE_LIMITED','Too many requests. Try again shortly.'));
     }
-    clients.set(ip,count);return next();
+    clients.set(client,count);return next();
   };
 }

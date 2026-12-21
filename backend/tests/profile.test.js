@@ -10,11 +10,12 @@ test('rejects read-only fields and excessive lists', () => {
     expect(profileBody.safeParse({...empty,...extra}).success).toBe(false);
   }
 });
-test('weights academic link and internship declaration independently', () => {
-  expect(completion(empty).score).toBe(0);
-  expect(completion({...empty, academics:{}, has_no_internship:true}).score).toBe(30);
-  expect(completion({...empty, academics:{}, skills:[1,2,3], internships:[1], projects:[1],
-    career_interests:['engineering'], certificate_count:1, communication_level:3})).toEqual({score:100,missing:[]});
+test('completion ignores optional experience and treats zero backlogs as recorded',()=>{
+  expect(completion(empty).score).toBe(15);
+  const full={...empty,full_name:'Test',usn:'123',email:'test@example.org',department:'CSE',batch_year:2028,
+    academics:{cgpa:7,tenth_marks:65,twelfth_marks:80,backlog_count:0}};
+  expect(completion(full)).toEqual({score:100,missing:[]});
+  expect(completion({...full,phone:null}).score).toBe(85);
 });
 test.each([['image/png','89504e470d0a1a0a','png'],['application/pdf','255044462d','pdf'],['image/jpeg','ffd8ff','jpg']])('checks signature for %s',(mime,hex,ext)=>{
   expect(extension(mime,Buffer.from(hex,'hex'))).toBe(ext);

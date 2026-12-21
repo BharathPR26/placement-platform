@@ -3,7 +3,7 @@ test('only allowlisted fields reach the generator and no-key output validates',a
   const profile={email:'private',academics:{cgpa:7.64},skills:[{name:'SQL'}],projects:[{title:'private'}],internships:[],achievements:[],
     certificate_count:0,communication_level:3};
   const payload=anonymize(profile,{name:'Demo',role_title:'Engineer'},{score:60,label:'near_ready',factors:{positive:[],negative:[]}},[]);
-  expect(JSON.stringify(payload)).not.toMatch(/private|7\.64|email/);
+  expect(JSON.stringify(payload)).not.toMatch(/private|7\.64|email|cgpa/);
   const {source,model_name,...body}=await generateRoadmap(payload);
   expect(source).toBe('fallback');
   expect(roadmapSchema.parse(body)).toEqual(body);

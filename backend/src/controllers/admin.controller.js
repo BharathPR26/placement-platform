@@ -1,8 +1,10 @@
+import {AppError} from '../utils/errors.js';
 import * as service from '../services/admin.service.js';
 import {companies} from '../services/company.service.js';
 import {sendSuccess} from '../utils/response.js';
 import {getProfile} from '../services/profile.service.js';
 export async function studentProfile(req,res){
+  if(req.user.role==='department_admin'&&!req.user.department?.trim())throw new AppError('FORBIDDEN','Department assignment required');
   return sendSuccess(res,await getProfile(req.validated.params.id,req.user.role==='department_admin' ? req.user.department : undefined));
 }
 export const list=kind=>async(req,res)=>{

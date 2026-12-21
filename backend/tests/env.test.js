@@ -31,8 +31,8 @@ describe('parseEnv', () => {
     expect(env.ALLOWED_EMAIL_DOMAINS).toEqual(['college.edu', 'demo.college.edu']);
   });
 
-  test('ML settings are required and Gemini is optional', () => {
-    expect(()=>parseEnv({...valid,ML_SERVICE_URL:'',ML_INTERNAL_KEY:''})).toThrow(EnvValidationError);
+  test('embedded DNN runs without legacy ML or Gemini settings', () => {
+    expect(parseEnv({...valid,ML_SERVICE_URL:'',ML_INTERNAL_KEY:''}).ML_INTERNAL_KEY).toBeUndefined();
     const env=parseEnv({...valid,GEMINI_API_KEY:''});
     expect(env.GEMINI_API_KEY).toBeUndefined();
   });

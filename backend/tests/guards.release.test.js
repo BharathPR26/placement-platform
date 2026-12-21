@@ -3,13 +3,17 @@ import request from 'supertest';
 import {createFakeSupabase} from './helpers/fakeSupabase.js';
 const fake=createFakeSupabase();
 jest.unstable_mockModule('../src/config/supabase.js',()=>fake.module);
+const cohort=jest.fn(async()=>({data:[],count:0,error:null}));
+jest.unstable_mockModule('../src/models/dashboard.model.js',()=>({
+  analytics:cohort,students:cohort,unregisteredCount:cohort,latestByCompany:cohort,
+}));
 const {createApp}=await import('../src/app.js');
 const app=createApp();
 test('student cannot read staff lists and staff cannot access student resources',async()=>{
   fake.addStaff({email:'test-tpo@example.edu',role:'tpo'});
   const login=await request(app).post('/api/auth/login').send({email:'test-tpo@example.edu',password:'StaffPass123'});
   const header='Bearer '+login.body.data.access_token;
-  for(const path of ['/api/admin/users','/api/profile/me','/api/certificates','/api/predictions/history','/api/dashboard/student']){
+  for(const path of ['/api/admin/users','/api/profile/me','/api/certificates','/api/predictions/history','/api/dashboard/student','/api/dashboard/readiness']){
     const reply=await request(app).get(path).set('Authorization',header);
     expect(reply.status).toBe(403);
     expect(reply.headers['x-content-type-options']).toBe('nosniff');
@@ -48,8 +52,13 @@ test('department login scopes rows and totals and rejects cross-department acces
   const id='bf11d833-5017-4eca-8ee2-97807dac6a46';
   fake.db.students.push({id,department:'ECE'});
   expect((await get('admin/students/'+id)).status).toBe(404);
-  for(const path of ['admin/users','admin/companies','tpo/students','tpo/analytics']){
+  for(const path of ['admin/users','admin/companies','tpo/students?department=ECE','tpo/analytics?department=ECE']){
     expect((await get(path)).status).toBe(403);
+  }
+  for(const path of ['tpo/students','tpo/analytics']){
+    cohort.mockClear();
+    expect((await get(path)).status).toBe(200);
+    expect(cohort).toHaveBeenCalledWith(expect.objectContaining({department:'CSE'}));
   }
   for(const path of ['users','college-records/import','companies']){
     expect((await request(app).post('/api/admin/'+path).set('Authorization',auth)).status).toBe(403);

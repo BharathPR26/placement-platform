@@ -14,7 +14,7 @@ import styles from './AccountPage.module.css';
 const ROLE_LABELS = { student: 'Student', tpo: 'Placement Officer', admin: 'Administrator', department_admin: 'Department admin' };
 
 export default function AccountPage() {
-  useEffect(() => { document.title = 'My account — PlaceIQ'; }, []);
+  useEffect(() => { document.title = 'My account — Placement Predictor'; }, []);
 
   const { user, logout } = useAuth();
   const navigate         = useNavigate();

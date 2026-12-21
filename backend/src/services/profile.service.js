@@ -1,20 +1,19 @@
 import * as model from '../models/profile.model.js';
 import { AppError } from '../utils/errors.js';
 
-export function completion(profile) {
-  const checks = [
-    ['academics', 20, Boolean(profile.academics)],
-    ['skills', 20, profile.skills.length >= 3],
-    ['projects', 15, profile.projects.length > 0],
-    ['internships', 10, profile.has_no_internship || profile.internships.length > 0],
-    ['certificates', 15, profile.certificate_count > 0],
-    ['communication_level', 10, profile.communication_level != null],
-    ['career_interests', 10, profile.career_interests.length > 0],
-  ];
-  return {
-    score: checks.reduce((sum, [, weight, satisfied]) => sum + (satisfied ? weight : 0), 0),
-    missing: checks.filter(([, , satisfied]) => !satisfied).map(([name]) => name),
-  };
+import {completion} from './profileCompletion.js';
+export {completion};
+
+export async function updateContact(id,{phone,career_interests}){
+  const {error}=await model.updateContact(id,{phone,career_interests});
+  if(error)throw new AppError('INTERNAL_ERROR','Could not save contact information');
+  return getProfile(id);
+}
+
+export async function updatePortfolio(id,fields){
+  const current=await getProfile(id);
+  return updateProfile(id,{...fields,phone:current.phone,career_interests:current.career_interests,
+    communication_level:current.communication_level,has_no_internship:fields.internships.length===0});
 }
 
 export async function getProfile(id, department) {
@@ -22,13 +21,14 @@ export async function getProfile(id, department) {
   if (error) throw new AppError('INTERNAL_ERROR', 'Could not read profile');
   if (!data) throw new AppError('NOT_FOUND', 'Profile not found');
   const { certificates, skills, ...fields } = data;
-  const profile = { ...fields, skills: skills.map(({ skill, ...item }) => ({ ...skill, ...item })),
-    certificate_count: certificates[0]?.count ?? 0 };
+  const profile = { ...fields, skills: skills.map(({ skill, skill_id, level, manual_score }) => ({ ...skill, skill_id, level, manual_score })),
+    certificates, certificate_count: certificates.length };
   return { ...profile, profile_completion: completion(profile) };
 }
 
 export async function updateProfile(id, fields) {
   const { error } = await model.replaceProfile(id, fields);
+  if (error?.code === 'PGRST202') throw new AppError('VALIDATION_ERROR','Numeric skill scores need the Supabase update. Clear the optional scores to save levels only.');
   if (error?.code === '23503') throw new AppError('VALIDATION_ERROR', 'Select a skill from the taxonomy');
   if (error) throw new AppError('INTERNAL_ERROR', 'Could not update profile');
   return getProfile(id);

@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <p className={styles.copy}>
-          &copy; {YEAR} PlaceIQ &mdash; AI Campus Placement Intelligence Platform
+          &copy; {YEAR} Placement Predictor &mdash; AI Campus Placement Intelligence Platform
         </p>
       </div>
     </footer>

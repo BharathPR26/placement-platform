@@ -6,7 +6,7 @@ import { paginationQuery, idParam } from '../validators/common.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { authorize } from '../middlewares/authorize.js';
 import { validate } from '../middlewares/validate.js';
-import { profileBody, skillsQuery } from '../validators/profile.validators.js';
+import { profileBody, contactBody, portfolioBody, skillsQuery } from '../validators/profile.validators.js';
 import * as controller from '../controllers/profile.controller.js';
 
 const router = Router();
@@ -16,4 +16,6 @@ router.delete('/certificates/:id', authenticate, authorize('student'), validate(
 router.get('/skills', authenticate, validate({ query: skillsQuery }), controller.skills);
 router.get('/profile/me', authenticate, authorize('student'), controller.get);
 router.put('/profile/me', authenticate, authorize('student'), validate({ body: profileBody }), controller.update);
+router.put('/profile/contact', authenticate, authorize('student'), validate({body:contactBody}), controller.contact);
+router.put('/profile/portfolio', authenticate, authorize('student'), validate({body:portfolioBody}), controller.portfolio);
 export default router;

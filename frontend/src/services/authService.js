@@ -1,3 +1,4 @@
+import {demoNames} from './demoNames.js';
 /**
  * authService.js — src/services/authService.js
  *
@@ -27,7 +28,17 @@ export async function resendConfirmation(email) {
  * Returns: { access_token, refresh_token, expires_in, user: { role, full_name, student_id } }
  */
 export async function login({ email, password }) {
-  const { data } = await apiClient.post('/auth/login', { email, password });
+  // These local demo aliases are never registered as third-party Gmail inboxes.
+  // The normal login API still verifies the password and resolves the staff role.
+  if(import.meta.env.DEV && import.meta.env.VITE_PLACEMENT_PROJECT==='bxropszxvxadvvbhpjku.supabase.co'
+      && /^placement\.tpo\.(anika|kiran)34@gmail\.com$/.test(email)){
+    email=email.replace('@gmail.com','@example.com');
+  }
+  const demo=import.meta.env.DEV && String(import.meta.env.VITE_LOCAL_STUDENT_DEMO)==='true' &&
+    (demoNames.some(name=>email===name+'34@gmail.com')||
+      (import.meta.env.VITE_PLACEMENT_PROJECT==='bxropszxvxadvvbhpjku.supabase.co'&&
+        /^(anika|kiran)tpo43@gmail\.com$/.test(email)));
+  const { data } = await apiClient.post(demo?'/auth/login/demo':'/auth/login', { email, password });
   return data;
 }
 

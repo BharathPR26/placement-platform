@@ -6,6 +6,7 @@ const title = z.string().trim().min(1).max(200);
 const description = z.string().max(2000).nullish();
 const skill = z.object({
   skill_id: z.string().uuid(),
+  manual_score: z.number().int().min(0).max(100).nullish(),
   level: z.enum(['beginner', 'intermediate', 'advanced']),
 }).strict();
 const project = z.object({
@@ -35,3 +36,6 @@ export const profileBody = z.object({
 export const skillsQuery = paginationQuery.extend({
   category: z.enum(['technical', 'soft']).optional(),
 }).strict();
+
+export const contactBody=profileBody.pick({phone:true,career_interests:true});
+export const portfolioBody=profileBody.pick({skills:true,projects:true,internships:true,achievements:true});

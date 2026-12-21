@@ -1,14 +1,19 @@
+import { enabled } from '../ai/freeGemini.js';
 import { env } from '../config/env.js';
-import { mlRequest } from '../ml/client.js';
+import { version } from './overallReadiness.js';
 
 /**
- * API liveness and the current reachability of the internal ML service.
+ * The embedded readiness networks are loaded when the backend starts.
  */
 export async function getHealth() {
   return {
     status: 'ok',
     environment: env.NODE_ENV,
-    ml_reachable: await mlRequest('/health').then(data => data.status === 'ok', () => false),
+    ml_reachable: Boolean(version),
+    model_version: version,
+    student_archive:env.STUDENT_ARCHIVE==='true',
+    assessments: {available:true,gemini_configured:Boolean(enabled(env)),
+      interview_audio:enabled(env)&&env.STUDENT_ARCHIVE==='true'},
     timestamp: new Date().toISOString(),
   };
 }

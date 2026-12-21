@@ -116,7 +116,7 @@ function ProfileDialog({record,onClose}){
     <header><h2 id="profile-title">{record.full_name} · Student profile</h2>
       <button type="button" onClick={onClose}>Close profile</button></header>
     {record.student_id ? <StudentProfile id={record.student_id}/> :
-      <p role="alert">The server did not return the student ID. Restart the backend and refresh the roster.</p>}
+      <p role="alert">The server did not return the student ID. Restart the backend and refresh the student list.</p>}
   </dialog>;
 }
 

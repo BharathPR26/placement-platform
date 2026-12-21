@@ -27,6 +27,7 @@ const CODE_MESSAGES = {
     'Too many attempts. Please wait a few minutes and try again.',
   NETWORK_ERROR:
     'Unable to reach the server. Check your connection.',
+  AUTH_UNAVAILABLE: 'Placement Predictor is running, but the sign-in service is unavailable. Please retry later.',
   INTERNAL_ERROR:
     'Something went wrong. Please try again.',
 };

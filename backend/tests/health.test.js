@@ -14,6 +14,7 @@ describe('GET /api/health', () => {
       status: 'ok',
       environment: 'test',
       ml_reachable: expect.any(Boolean),
+      assessments: {available:true,gemini_configured:false},
     });
     expect(new Date(res.body.data.timestamp).toString()).not.toBe('Invalid Date');
     expect(res.body).not.toHaveProperty('error');

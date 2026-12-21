@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Environment validation (SDD 5). Variable names are frozen (ADG 6).
  *
  * Required now:   server, CORS, Supabase and email-domain settings.
- * Optional now:   ML_* (required from Sprint 4) and GEMINI_* (required from Sprint 6).
+ * Optional now:   ML_* for legacy experiments and GEMINI_* for optional roadmaps.
  * The app fails fast at startup if a required value is missing or malformed.
  */
 
@@ -22,6 +22,7 @@ const commaList = (value) =>
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    STUDENT_ARCHIVE: z.enum(['true','false']).default('false'),
     DEMO_STUDENT_LOGIN: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     CORS_ORIGIN: z
@@ -41,10 +42,11 @@ const envSchema = z
       .refine((list) => list.length > 0, 'ALLOWED_EMAIL_DOMAINS must contain at least one domain'),
 
     // ML service (internal). Required from Sprint 4.
-    ML_SERVICE_URL: z.string().url(),
-    ML_INTERNAL_KEY: z.string().min(16, 'ML_INTERNAL_KEY must be at least 16 characters'),
+    ML_SERVICE_URL: optional(z.string().url()),
+    ML_INTERNAL_KEY: optional(z.string().min(16, 'ML_INTERNAL_KEY must be at least 16 characters')),
 
-    // Gemini (explanation and roadmap only). Required from Sprint 6.
+    // Only enable on an explicitly confirmed unbilled project.
+    GEMINI_FREE_TIER_CONFIRMED: z.enum(['false','true']).default('false'),
     GEMINI_API_KEY: optional(z.string().min(1)),
     GEMINI_MODEL: optional(z.string().min(1)),
     GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),

@@ -1,27 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../services/apiClient.js';
+import {useCompanyCatalog} from '../hooks/useCompanyCatalog.js';
 import {useAuth} from '../hooks/useAuth.jsx';
 export default function CompaniesPage() {
   const {user}=useAuth();
-  const [items,setItems] = useState(null);
+  const {items,error}=useCompanyCatalog();
   const [page,setPage] = useState(1);
   const [search,setSearch] = useState('');
-  const [error,setError] = useState('');
-  useEffect(()=>{
-    let active = true;
-    async function load(){
-      const catalog=[];
-      for(let next=1; active; next++){
-        const {data,meta}=await api.get('/companies',{params:{page:next,page_size:100}});
-        catalog.push(...data);
-        if(!data.length || catalog.length>=meta.total) break;
-      }
-      if(active) setItems(catalog);
-    }
-    load().catch(e=>active && setError(e.message));
-    return ()=>{active=false;};
-  },[]);
   const query=search.trim().toLowerCase();
   const matches=items?.filter(c=>(c.name+' '+c.role_title).toLowerCase().includes(query));
   const total=matches?.length ?? 0;

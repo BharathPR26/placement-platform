@@ -25,15 +25,17 @@ function getBaseUrl() {
         'Copy .env.example to .env and restart the dev server.'
     );
   }
-  return url;
+  return url === '/api' ? window.location.origin + '/api' : url.replace(/\/$/, '');
 }
 
 /** ── Token store ────────────────────────────────────────────────────────
  *  Stores BOTH access_token and refresh_token in localStorage.
  *  Tokens are never logged or put in URLs.
  */
-const ACCESS_KEY  = 'access_token';
-const REFRESH_KEY = 'refresh_token';
+const project=import.meta.env.VITE_PLACEMENT_PROJECT;
+const namespace=project?'placement.'+project+'.':'';
+const ACCESS_KEY=namespace+'access_token';
+const REFRESH_KEY=namespace+'refresh_token';
 
 export const tokenStore = {
   getAccess()  { return localStorage.getItem(ACCESS_KEY); },
@@ -140,6 +142,7 @@ async function rawFetch(url, fetchOptions, body) {
   let response;
   try {
     response = await fetch(url, {
+      signal: AbortSignal.timeout(45000),
       ...fetchOptions,
       headers: {
         ...buildHeaders(body, fetchOptions._accessToken),
@@ -210,11 +213,45 @@ async function request(path, options = {}) {
 }
 
 /** ── Public convenience API ──────────────────────────────────────────── */
+// One bounded cache per signed-in session. Never reuse a result after a write.
+const reads = new Map();
+let session;
+function cached(path,options){
+  const method=options.method;
+  const read=method==='GET'||(method==='POST'&&['/dashboard/practice','/dashboard/student'].includes(path));
+  const scoped=['/profile/me','/skills','/companies','/certificates','/dashboard/student',
+    '/dashboard/practice','/dashboard/readiness','/dashboard/archive','/predictions/history'];
+  const token=tokenStore.getAccess();
+  if(session!==token){reads.clear();session=token;}
+  if(!read){
+    const clear=()=>{
+      if(['/dashboard/snapshots','/dashboard/workspace'].includes(path)){
+        if(path.endsWith('snapshots'))for(const k of reads.keys())if(k.startsWith('/dashboard/archive:'))reads.delete(k);
+      }else reads.clear();
+    };
+    clear();
+    return request(path,options).finally(clear);
+  }
+  if(!token||!scoped.includes(path))return request(path,options);
+  const suffix=':'+JSON.stringify([options.params,options.body]);
+  const key=path+suffix;
+  const hits=path==='/dashboard/readiness'||path==='/dashboard/practice'?['/dashboard/student'+suffix,key]:[key];
+  for(const k of hits){
+    const entry=reads.get(k);
+    if(entry&&entry.until>Date.now())return entry.promise;
+  }
+  if(reads.size>=40)reads.delete(reads.keys().next().value);
+  const promise=request(path,options);
+  reads.set(key,{promise,until:Date.now()+60000});
+  promise.catch(()=>{if(reads.get(key)?.promise===promise)reads.delete(key);});
+  return promise;
+}
+if(typeof window!=='undefined')window.addEventListener('storage',()=>reads.clear());
 export const apiClient = {
-  get(path, options = {})       { return request(path, { ...options, method: 'GET' }); },
-  post(path, body, options = {}) { return request(path, { ...options, method: 'POST', body }); },
-  put(path, body, options = {})  { return request(path, { ...options, method: 'PUT', body }); },
-  delete(path, options = {})    { return request(path, { ...options, method: 'DELETE' }); },
+  get(path, options = {})       { return cached(path, { ...options, method: 'GET' }); },
+  post(path, body, options = {}) { return cached(path, { ...options, method: 'POST', body }); },
+  put(path, body, options = {})  { return cached(path, { ...options, method: 'PUT', body }); },
+  delete(path, options = {})    { return cached(path, { ...options, method: 'DELETE' }); },
 };
 
 export default apiClient;

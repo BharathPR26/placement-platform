@@ -1,3 +1,4 @@
+import {enabled} from './freeGemini.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 
@@ -9,11 +10,9 @@ export const roadmapSchema=z.object({
   interview_tips:z.array(phrase).min(3).max(5),learning_priorities:z.array(phrase).max(3),
 }).strict();
 export function anonymize(profile,target,result,gaps) {
-  const cgpa=profile.academics.cgpa;
   return {company_name:target.name,role_title:target.role_title,score:result.score,label:result.label,
     positive_factors:result.factors.positive.map(f=>f.label),negative_factors:result.factors.negative.map(f=>f.label),
     gaps:gaps.map(g=>g.label),skills:profile.skills.map(s=>s.name),
-    cgpa_band:cgpa<6?'below 6':cgpa<7?'6 to 7':cgpa<8?'7 to 8':cgpa<9?'8 to 9':'9 and above',
     project_count:profile.projects.length,internship_count:profile.internships.length,
     certificate_count:profile.certificate_count,achievement_count:profile.achievements.length,
     communication_level:profile.communication_level};
@@ -31,7 +30,7 @@ export function fallback(p) {
       'Review the advertised role requirements before the interview.'],learning_priorities:priorities};
 }
 export async function generateRoadmap(payload) {
-  if(env.GEMINI_API_KEY && env.GEMINI_MODEL){
+  if(enabled(env)){
     for(let attempt=0;attempt<2;attempt++){
       try{
         const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.GEMINI_MODEL)+':generateContent';

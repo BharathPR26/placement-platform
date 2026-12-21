@@ -46,9 +46,9 @@ export default function Header() {
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         {/* Logo */}
-        <Link to="/" className={styles.logo} aria-label="PlaceIQ home" onClick={closeMenu}>
+        <Link to="/" className={styles.logo} aria-label="Placement Predictor home" onClick={closeMenu}>
           <span className={styles.logoMark} aria-hidden="true"><BrandMark/></span>
-          <span className={styles.logoText}>PlaceIQ</span>
+          <span className={styles.logoText}>Placement Predictor</span>
         </Link>
 
         {/* Desktop nav */}

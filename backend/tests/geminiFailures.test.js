@@ -1,6 +1,6 @@
 import {jest} from '@jest/globals';
 import {randomUUID} from 'node:crypto';
-jest.unstable_mockModule('../src/config/env.js',()=>({env:{GEMINI_MODEL:'test',GEMINI_API_KEY:randomUUID(),GEMINI_TIMEOUT_MS:100}}));
+jest.unstable_mockModule('../src/config/env.js',()=>({env:{GEMINI_FREE_TIER_CONFIRMED:'true',GEMINI_MODEL:'gemini-3.1-flash-lite',GEMINI_API_KEY:randomUUID(),GEMINI_TIMEOUT_MS:100}}));
 const {generateRoadmap,roadmapSchema}=await import('../src/ai/roadmap.js');
 const original=global.fetch;
 afterEach(()=>{global.fetch=original;});

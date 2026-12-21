@@ -1,3 +1,4 @@
+import {hydrate} from '../services/workspace.js';
 /**
  * useAuth.jsx — src/hooks/useAuth.jsx
  *
@@ -11,7 +12,8 @@
  *   apiClient will have already redirected on UNAUTHENTICATED — here we
  *   just ensure the state is clean if me() throws for any other reason).
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {clearDrafts} from '../services/draftStore.js';
 import { tokenStore } from '../services/apiClient.js';
 import * as authService from '../services/authService.js';
 
@@ -28,6 +30,7 @@ const AuthContext = createContext(null);
  */
 
 export function AuthProvider({ children }) {
+  const restoring=useRef(false);
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);  // starts true for session restore
 
@@ -40,6 +43,7 @@ export function AuthProvider({ children }) {
       }
       try {
         const userData = await authService.me();
+        await hydrate(userData.student_id);
         setUser(userData);
       } catch {
         // apiClient may have already redirected; just clear state.
@@ -49,13 +53,14 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     }
-    restore();
+    if(!restoring.current){restoring.current=true;restore();}
   }, []);
 
   // ── login ──────────────────────────────────────────────────────────────
   const login = useCallback(async (email, password) => {
     const data = await authService.login({ email, password });
     tokenStore.setTokens(data.access_token, data.refresh_token);
+    await hydrate(data.user.student_id);
     setUser(data.user);
     return data.user;
   }, []);
@@ -68,6 +73,7 @@ export function AuthProvider({ children }) {
 
   // ── logout ─────────────────────────────────────────────────────────────
   const logout = useCallback(async () => {
+    clearDrafts();hydrate(null);
     try {
       await authService.logout();
     } catch {
@@ -87,6 +93,10 @@ export function AuthProvider({ children }) {
 }
 
 /** @returns {AuthContextValue} */
+export function useStudentId() {
+  return useContext(AuthContext)?.user?.student_id;
+}
+
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {

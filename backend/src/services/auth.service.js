@@ -319,7 +319,7 @@ export async function login({ email, password }) {
     identity = await resolveIdentity(data.user);
   } catch (error) {
     if (error?.name === 'AuthRetryableFetchError' || /fetch failed|failed to fetch/i.test(error?.message ?? '')) {
-      throw new AppError('AUTH_UNAVAILABLE', 'PlaceIQ could not reach Supabase. Check the backend internet connection and try again.');
+      throw new AppError('AUTH_UNAVAILABLE', 'Placement Predictor could not reach Supabase. Check the backend internet connection and try again.');
     }
     if (data) throw error;
     throw mapSignInError(error);

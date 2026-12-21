@@ -1,0 +1,30 @@
+.journey{max-width:1000px;margin:auto;overflow-wrap:anywhere}
+.journey .panel{min-width:0;margin:0 0 1rem}
+.journey .journey-line,.journey-actions{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.65rem 0}
+.journey-actions{justify-content:flex-start}
+.journey small{display:block;color:#52657d;margin:.32rem 0}
+.journey strong{font-size:1.45rem;color:#08665d}
+.journey summary{cursor:pointer;color:#135e89;font-weight:650}
+.journey .journey-detail,.journey .agenda-item,.journey-list .journey-line{border-top:1px solid #dae4ef;padding:.75rem 0}
+.journey-list{max-height:22rem;overflow:auto}
+.journey svg{width:100%;display:block;max-height:340px;margin:1rem auto;fill:#425871;font-size:15px}
+.journey label{display:grid;gap:.4rem;margin-bottom:1rem;font-weight:600}
+.journey input,.journey select{width:100%;box-sizing:border-box;min-width:0;padding:.7rem;border:1px solid #c4cfde;border-radius:9px;background:white;color:#19354c}
+.calendar-layout{display:grid;grid-template-columns:1.35fr 1fr;gap:1rem;align-items:start}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:.5rem 0 1rem;text-align:center}
+.journey .month-grid button{position:relative;display:block;width:100%;min-width:0;height:44px;padding:0;border-radius:9px;background:#f1f6fa;color:#1c415b;border:1px solid transparent;box-shadow:none}
+.journey .month-grid button:hover,.journey .month-grid [aria-current=date]{border-color:#06776c}
+.journey .month-grid button[aria-pressed=true]{background:#08665d;color:white}
+.month-grid .marked:after{content:'';position:absolute;bottom:4px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:currentColor}
+.agenda-item b{display:block;margin:.4rem 0}
+.journey button+button{margin-left:.4rem}
+.journey .month-grid button+button{margin:0}
+.journey .agenda-item button{background:transparent;color:#105d86;padding:.4rem .6rem;border:1px solid #c1d1e1;box-shadow:none}
+.journey .agenda-item button:last-child{color:#9d3c35}
+@media(max-width:780px){.calendar-layout{grid-template-columns:minmax(0,1fr)}.journey .panel{padding:1rem}.journey .journey-line{gap:.4rem}.month-grid{gap:2px}.journey svg{font-size:19px}}
+
+.journey .month-grid .drive-date{box-shadow:inset 0 0 0 2px #b76705;font-weight:750}
+.journey .month-grid .drive-date:after,.drive-key:before{content:'';display:block;background:#e99b26;border-radius:3px;width:13px;height:4px}
+.journey .month-grid .drive-date:after{position:absolute;bottom:5px;left:calc(50% - 6.5px)}
+.drive-key{display:inline-flex;align-items:center;gap:.45rem;margin-left:1rem}
+.journey .agenda-item{overflow-wrap:anywhere}

@@ -1,49 +1,60 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import api from '../services/apiClient.js';
+import {results,readiness} from '../services/practice.js';
+import {useAuth,useStudentId} from '../hooks/useAuth.jsx';
+import {useDrives} from '../hooks/useDrives.js';
+import {useCompanyCatalog} from '../hooks/useCompanyCatalog.js';
 import ScoreRing from '../components/ScoreRing.jsx';
 
-function OverallReadiness({report}) {
-  const [confirmed,setConfirmed]=useState(false);
-  if (!report) return null;
-  return <section className="panel" aria-labelledby="overall-heading">
-    <h2 id="overall-heading">Overall placement readiness</h2>
-    <p>Demo rubric · General placement preparation across departments</p>
-    {report.missing.length ? <p>Details needed to calculate your score: {report.missing.join(', ')}.
-      {' '}<Link to="/profile">Review profile</Link></p> :
-      report.confirmEmpty.length > 0 && !confirmed ? <>
-        <p>Your profile has no recorded {report.confirmEmpty.join(' or ')}.</p>
-        <button onClick={()=>setConfirmed(true)}>Count these as zero and show score</button>{' '}
-        <Link to="/profile">Update profile</Link>
-      </> : <>
-        <h3>{report.score} / 100 preparation points</h3>
-        <dl className="record-fields">{report.areas.map(area=><div key={area.name}>
-          <dt>{area.name}</dt><dd><strong>{area.points} / {area.max}</strong><p>{area.detail}</p></dd>
-        </div>)}</dl>
-        <p><strong>Next step</strong> · {report.nextStep}</p>
-      </>}
-  </section>;
-}
+import {ReadinessCard} from './OverallPage.jsx';
+import Drives from './Drives.jsx';
 
 export function StudentDashboard(){
   const [data,set]=useState(null),[error,fail]=useState('');
-  useEffect(()=>{api.get('/dashboard/student').then(r=>set(r.data)).catch(e=>fail(e.message));},[]);
-  return <section><h1>Student dashboard</h1>{error&&<p role="alert">{error}</p>}{data?<>
-    <div className="overview-heading"><div><h2>Welcome, {data.profile.full_name}</h2><p>{[data.profile.department,data.profile.usn].filter(Boolean).join(' · ')}</p></div>
-      <Link className="workspace-action" to="/companies">Select a company →</Link></div>
-    <OverallReadiness report={data.overall_readiness}/>
+  const owner=useStudentId();
+  useEffect(()=>{
+    let active=true;
+    const rows=results(owner);
+    const request=readiness(owner,rows,true);
+    request.then(({data})=>{
+      if(!active)return;
+      set({...data,practice:rows.length>0});
+      // Warm common destinations once the overview is usable. The session cache
+      // shares these reads with navigation, including requests still in flight.
+      if(owner&&!navigator.connection?.saveData){
+        const params={page:1,page_size:100};
+        void Promise.allSettled([api.get('/profile/me'),api.get('/skills',{params}),api.get('/companies',{params})]);
+      }
+    })
+      .catch(e=>{if(active)fail(e.message);});
+    return ()=>{active=false;};
+  },[owner]);
+  return <section>{error&&<p role="alert">{error}</p>}{data?<>
+    <div className="overview-heading"><div><h1>Hi, {data.profile.full_name}</h1>
+      <p>Pick one skill to practise today and track your progress.</p></div>
+      </div>
+    <Drives/>
+    <ReadinessCard report={data.overall_readiness} practice={data.practice}/>
     <div className="metric-grid">
-      <article><ScoreRing score={data.most_recent_prediction?.score} label="Latest company readiness"/><div><h3>Latest company readiness</h3><p>{data.most_recent_prediction?.company.name || 'No assessment yet'}</p></div></article>
-      <article><ScoreRing score={data.profile_completion.score} label="Profile completion"/><div><h3>Profile completion</h3><Link to="/profile">Edit profile →</Link></div></article>
+      <article><ScoreRing score={data.profile_completion.score} label="Profile completion"/><div><h3>Profile completion</h3><Link to="/profile">My Profile</Link></div></article>
+      <article><div><h3>Eligible companies</h3><strong>{data.current_scores?.filter(r=>r.eligibility.status==='Academically eligible').length??0} / {data.current_scores?.length??0}</strong><p><Link to="/companies">Company Match</Link></p></div></article>
     </div>
-    <div className="overview-panels"><section className="panel"><h2>Latest scores by company</h2>
-      {data.latest_predictions.length ? <ul className="ledger">{data.latest_predictions.map(p=><li key={p.id}><Link to={'/predictions/'+p.id}>{p.company.name}<strong>{p.score}/100 →</strong></Link></li>)}</ul>
+    {data.current_scores?.length>0&&<section className="panel">
+      <h2>Current company readiness</h2>
+      <ul className="ledger">{data.current_scores.map(p=><li key={p.company.id}>
+        <Link to={'/companies/'+p.company.id+'/readiness'}><span>{p.company.name} <small>({({'Academically eligible':'Academically Eligible','Academically ineligible':'Academically Not Eligible'})[p.eligibility.status]||p.eligibility.status})</small></span>
+          <strong>{p.score}/100</strong></Link>
+      </li>)}</ul>
+    </section>}
+    <div className="overview-panels"><section className="panel"><h2>Saved reports by company</h2>
+      {data.latest_predictions.length ? <ul className="ledger">{data.latest_predictions.map(p=><li key={p.id}><Link to={'/predictions/'+p.id}>{p.company.name}<strong>{p.score}/100</strong></Link></li>)}</ul>
       : <p>Select a company to run your first assessment.</p>}
-      <Link to="/history">Assessment history ({data.history_count}) →</Link></section>
+      <Link to="/history">Saved Reports</Link></section>
       <section className="panel"><h2>Preparation profile</h2><dl className="record-fields">
       <div><dt>Academics</dt><dd>CGPA {data.academics?.cgpa ?? 'unavailable'}</dd></div>
       <div><dt>Supporting documents</dt><dd>{data.certificate_count} certificates</dd></div></dl>
-      {data.most_recent_prediction && <Link to={'/predictions/'+data.most_recent_prediction.id}>Open latest report →</Link>}</section></div></>:!error&&<p>Loading dashboard…</p>}</section>;
+      {data.most_recent_prediction && <Link to={'/predictions/'+data.most_recent_prediction.id}>Open latest report</Link>}</section></div></>:!error&&<p>Loading dashboard…</p>}</section>;
 }
 const workshopTopics = {
   communication: ['Interview communication', 'Practise a short introduction and answer a mock interview question in pairs.'],
@@ -63,25 +74,86 @@ function WorkshopPlan({gaps}) {
       <p>{topic[1]}</p></li>)}</ol> : <p>No workshop topics identified from the current assessment gaps.</p>}
   </section>;
 }
+function NextDrive(){
+  const {rows,error}=useDrives();
+  const next=rows?.find(d=>!d.cancelled);
+  return <div className="panel journey-line">
+    <span>{error?'Drive updates unavailable':!rows?'Checking upcoming drives…':next?
+      <><b>Next drive · {next.company}</b> · {new Date(next.when).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</>:
+      'No upcoming placement drives.'}</span>{' '}
+    <Link to="/schedules">Manage schedules</Link>
+  </div>;
+}
 export function TpoDashboard({departmentOnly=false}){
+  const {user}=useAuth();
+  const {items:companies,error:catalogError}=useCompanyCatalog();
   const [filters,setFilters]=useState({}),[page,setPage]=useState(1),[result,set]=useState(null),[error,fail]=useState('');
-  useEffect(()=>{let active=true;set(null);fail('');const common=Object.fromEntries(Object.entries(filters).filter(([k])=>['company_id','department','batch_year'].includes(k)));
-    Promise.all([api.get('/tpo/analytics',{params:common}),api.get('/tpo/students',{params:{...filters,page}})])
-    .then(([a,s])=>active&&set({a:a.data,s:s.data,total:s.meta.total})).catch(e=>active&&fail(e.message));return()=>{active=false;};
+  const [summary,setSummary]=useState(null),[summaryError,setSummaryError]=useState('');
+  const {company_id,department,batch_year}=filters;
+  useEffect(()=>{
+    let active=true;
+    setSummary(null);setSummaryError('');
+    const params=Object.fromEntries(Object.entries({company_id,department,batch_year}).filter(([,v])=>v));
+    api.get('/tpo/analytics',{params}).then(({data})=>{if(active)setSummary(data);})
+      .catch(e=>{if(active)setSummaryError(e.message);});
+    return ()=>{active=false;};
+  },[company_id,department,batch_year]);
+  useEffect(()=>{
+    let active=true;
+    set(null);fail('');
+    api.get('/tpo/students',{params:{...filters,page}}).then(({data,meta})=>{
+      if(active)set({s:data,total:meta.total});
+    }).catch(e=>{if(active)fail(e.message);});
+    return ()=>{active=false;};
   },[filters,page]);
-  return <section><h1>{departmentOnly?'Department placement analytics':'Placement officer dashboard'}</h1><form className="filter-grid" onSubmit={e=>{e.preventDefault();setPage(1);setFilters(Object.fromEntries([...new FormData(e.currentTarget)].filter(([,v])=>v!=='')));}}>
-    {['department','batch_year','company_id','search','threshold'].filter(k=>!departmentOnly || k!=='department').map(k=><label key={k}>{k.replace('_',' ')} <input name={k}/></label>)}
-    {Object.entries({label:['ready','near_ready','needs_training'],assessed:['true','false'],sort:['score_asc','score_desc','name']}).map(([k,v])=><label key={k}>{k}<select name={k}><option value="">Any</option>{v.map(i=><option key={i}>{i}</option>)}</select></label>)}<button>Apply filters</button></form>
-    {error&&<p role="alert">{error}</p>}{result?<><h2>Company readiness</h2>
-    <p>Each assessed student counts once, using their best score across their latest company assessments. Select a company to see readiness for that target.</p>
-    <div className="cohort-stats"><article><strong>{result.a.summary.total_students+(result.a.unregistered??0)}</strong> students on roster</article>
-    <article><strong>{result.a.unregistered??0}</strong> awaiting registration</article><article><strong>{result.a.summary.assessed}</strong> assessed</article><article><strong>{result.a.summary.not_assessed}</strong> registered, awaiting assessment</article>
-    {Object.entries(result.a.readiness_distribution).map(([k,v])=><article key={k}><strong>{v}</strong>{k.replaceAll('_',' ')}</article>)}</div>
-    <div className="overview-panels">{[['Departments',result.a.department_readiness],['Companies',result.a.company_readiness]].map(([title,rows])=><section className="panel" key={title}><h2>{title}</h2>
+  const totals=summary?.summary,levels=summary?.readiness_distribution;
+  const selected=companies?.find(c=>c.id===company_id);
+  return <section className="officer">
+    <h1>{departmentOnly?(user.department||'Department')+' dashboard':'Placement dashboard'}</h1>
+    {user.role==='tpo'&&<NextDrive/>}
+    {summaryError&&<p role="alert">{summaryError}</p>}
+    {summary&&<>
+      <h2>{selected?selected.name+' readiness':'Company readiness'}</h2>
+      <div className="cohort-stats">
+        <article><strong>{(totals.total_students??0)+(summary.unregistered??0)}</strong>Total students<small>{summary.unregistered??0} not registered</small></article>
+        <article><strong>{levels.ready??0}</strong>Ready<small>{levels.near_ready??0} almost ready</small></article>
+        <article><strong>{levels.needs_training??0}</strong>Needs support<small>{totals.assessed} assessed in total</small></article>
+        <article><strong>{totals.not_assessed}</strong>Assessment pending<small>Registered without a report</small></article>
+      </div>
+      <p>{company_id?'Latest saved report for this company.':'Each student’s best score across their latest saved company reports.'}</p>
+    </>}
+    <h2>Student list</h2>
+    <form className="filter-grid" onReset={()=>{setPage(1);setFilters({});}} onSubmit={e=>{e.preventDefault();setPage(1);setFilters(Object.fromEntries([...new FormData(e.currentTarget)].map(([k,v])=>[k,v.trim()]).filter(([,v])=>v!=='')));}}>
+    <label>Find a student<input name="search" placeholder="Name or USN" maxLength={100}/></label>
+    <label>Company<select name="company_id" disabled={!companies}>
+      <option value="">{catalogError?'Companies unavailable':companies?'All companies':'Loading companies…'}</option>
+      {companies?.map(c=><option key={c.id} value={c.id}>{c.name}{c.role_title?' — '+c.role_title:''}</option>)}
+    </select></label>
+    <label>Readiness<select name="label"><option value="">All levels</option>
+      <option value="ready">Ready</option><option value="near_ready">Almost ready</option><option value="needs_training">Needs support</option>
+    </select></label>
+    <div className="filter-actions"><button>Apply filters</button><button type="reset" className="secondary">Reset</button></div>
+    <details className="extra-filters"><summary>More filters</summary><div>
+      {!departmentOnly&&<label>Department<input name="department" maxLength={100}/></label>}
+      <label>Batch year<input name="batch_year" type="number" min="1900" max="2200"/></label>
+      <label>Score below<input name="threshold" type="number" min="0" max="100" step="0.1"/></label>
+      <label>Company assessment<select name="assessed"><option value="">All students</option><option value="true">Completed</option><option value="false">Pending</option></select></label>
+      <label>Sort by<select name="sort"><option value="">Lowest score first</option><option value="score_desc">Highest score first</option><option value="name">Student name</option></select></label>
+    </div></details></form>
+    {error&&<p role="alert">{error}</p>}
+    {result?<>
+    {(filters.search||filters.threshold||filters.label||filters.assessed)&&<small>Search, score and status filters apply only to this list.</small>}
+    <p role="status">{result.total?((page-1)*20+1)+'–'+((page-1)*20+result.s.length)+' of '+result.total+' students':'No students match these filters.'}</p>
+    {result.s.length>0&&<div style={{overflowX:'auto'}}><table><thead><tr>{['Name','USN','Department','Score','Areas to improve'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{result.s.map(s=><tr key={s.student_id}><td>{s.full_name}</td><td>{s.usn}</td><td>{s.department}</td><td>{s.score==null?'Pending':s.score+' / 100'}</td><td>{s.top_gaps?.join(', ')||'-'}</td></tr>)}</tbody></table></div>}
+    {result.total>20&&<div className="pager"><button disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button><button disabled={page*20>=result.total} onClick={()=>setPage(page+1)}>Next</button></div>}
+    </>:!error&&<p>Loading student details…</p>}
+    {summary&&<details className="panel training" open={departmentOnly}>
+      <summary>Company scores and suggested training</summary>
+    <div className="overview-panels">{[['Departments',summary.department_readiness],['Companies',summary.company_readiness]].filter(([title])=>!departmentOnly||title!=='Departments').map(([title,rows])=><section className="panel" key={title}><h2>{title}</h2>
       {rows.map(r=><div className="chart-row" key={r.company_id||r.department}><span>{r.company_name||r.department}</span><strong>{r.avg_score??'—'} / 100</strong>
-        <progress max="100" value={r.avg_score??0} aria-label={'Average readiness for '+(r.company_name||r.department)}/><small>{r.ready_count} ready</small></div>)}{!rows.length&&<p>No assessments in this group.</p>}</section>)}</div>
-    <section className="panel"><h2>Common gaps</h2><dl className="record-fields">{result.a.common_gaps.map(g=><div key={g.gap_type+g.label}><dt>{g.label}</dt><dd>{g.student_count} students</dd></div>)}</dl>{!result.a.common_gaps.length&&<p>No recorded gaps.</p>}</section>
-    <WorkshopPlan gaps={result.a.common_gaps}/>
-    <h2>Students</h2><table><thead><tr>{['Name','USN','Department','Score','Top gaps'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{result.s.map(s=><tr key={s.student_id}><td>{s.full_name}</td><td>{s.usn}</td><td>{s.department}</td><td>{s.score??'Not assessed'}</td><td>{s.top_gaps.join(', ')}</td></tr>)}</tbody></table>
-    <button disabled={page===1} onClick={()=>setPage(page-1)}>Previous</button><button disabled={page*20>=result.total} onClick={()=>setPage(page+1)}>Next</button></>:!error&&<p>Loading cohort…</p>}</section>;
+        <progress max="100" value={r.avg_score??0} aria-label={'Average readiness for '+(r.company_name||r.department)}/><small>{r.ready_count} ready</small></div>)}{!rows.length&&<p>No company reports saved yet.</p>}</section>)}</div>
+    <section className="panel"><h2>Common areas to improve</h2><dl className="record-fields">{summary.common_gaps.map(g=><div key={g.gap_type+g.label}><dt>{g.label}</dt><dd>{g.student_count} students</dd></div>)}</dl>{!summary.common_gaps.length&&<p>No areas identified yet.</p>}</section>
+    <WorkshopPlan gaps={summary.common_gaps}/>
+    </details>}
+  </section>;
 }

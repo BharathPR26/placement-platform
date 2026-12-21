@@ -1,9 +1,9 @@
 /**
- * LoginPage â€” src/pages/LoginPage.jsx
+ * LoginPage - src/pages/LoginPage.jsx
  *
  * Fields: email, password (with show/hide toggle).
  * On success: stores tokens, redirects to ?next= or /account.
- * No "Forgot password" link â€” that endpoint does not exist (ADG 13).
+ * No "Forgot password" link - that endpoint does not exist (ADG 13).
  */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -16,7 +16,7 @@ import { resendConfirmation } from '../services/authService.js';
 import styles from './AuthPage.module.css';
 
 export default function LoginPage() {
-  useEffect(() => { document.title = 'Log in â€” PlaceIQ'; }, []);
+  useEffect(() => { document.title = 'Log in - Placement Predictor'; }, []);
 
   const { login } = useAuth();
   const navigate  = useNavigate();
@@ -85,7 +85,12 @@ export default function LoginPage() {
         requestAnimationFrame(() => { document.querySelector('[aria-invalid="true"]')?.focus(); });
       } else {
         if (err.code === 'EMAIL_NOT_CONFIRMED') setPendingEmail(email.trim().toLowerCase());
-        setGlobalError(formatError(err));
+        const local=['localhost','127.0.0.1'].includes(window.location.hostname);
+        setGlobalError(local && (err.code==='NETWORK_ERROR'||err.code==='PARSE_ERROR')
+          ? 'Unable to reach the server. Run node start.mjs in the project folder and open the Local address printed in the terminal.'
+          : err.code==='DEMO_LOGIN_ERROR' && err.status===401
+          ? 'Check the demo email and password. Use lowercase letters and check for extra spaces in the password.'
+          : formatError(err));
       }
     } finally {
       setSubmitting(false);
@@ -95,14 +100,14 @@ export default function LoginPage() {
   return (
     <div className={styles.loginFrame}>
       <aside className={styles.loginIntro}>
-        <span className={styles.introBrand}><BrandMark/>PlaceIQ</span>
+        <span className={styles.introBrand}><BrandMark/>Placement Predictor</span>
         <h2>Your placement <br/>workspace.</h2>
         <p>Explore company requirements, understand your readiness score and plan what to practise next.</p>
         <div className={styles.campus} aria-hidden="true"><i/><i/><i/><i/><i/></div>
       </aside>
       <div className={styles.card}>
         <div className={styles.cardHeader}>
-          <h1 className={styles.heading}>Log in to PlaceIQ</h1>
+          <h1 className={styles.heading}>Log in to Placement Predictor</h1>
           <p className={styles.sub}>
             Students and staff use their college account. New student?{' '}
             <Link to="/register" className={styles.link}>Create an account</Link>
@@ -124,6 +129,7 @@ export default function LoginPage() {
           </div>
         )}
 
+        {import.meta.env.DEV && import.meta.env.VITE_LOCAL_STUDENT_DEMO && <p className={styles.sub}>Local student demo enabled. Use sample data only.</p>}
         <form onSubmit={handleSubmit} noValidate className={styles.form}>
           <FormField
             id="login-email"
@@ -164,7 +170,7 @@ export default function LoginPage() {
             disabled={submitting}
             aria-busy={submitting}
           >
-            {submitting ? 'Logging inâ€¦' : 'Log in'}
+            {submitting ? 'Logging in...' : 'Log in'}
           </button>
         </form>
       </div>

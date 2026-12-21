@@ -116,7 +116,11 @@
 .chart-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.3rem .8rem;margin:1rem 0;}
 .chart-row progress {width:100%;height:.65rem;accent-color:#3979ca;}
 .placement-workspace legend {padding:0 .4rem;font-weight:650;color:#214771;text-transform:capitalize;}
-.placement-workspace .filter-grid label {margin:0;text-transform:capitalize;}
+.placement-workspace .filter-grid label {margin:0;min-width:0;text-transform:capitalize;}
+.placement-workspace .filter-grid :is(input,select) {box-sizing:border-box;min-width:0;width:100%;max-width:100%;}
+@media (min-width: 960px) {
+ .placement-workspace .filter-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
 .placement-workspace .filter-grid button {align-self:end;}
 .placement-workspace table {display:block;overflow-x:auto;background:white;border-radius:.6rem;}
 .placement-workspace th {white-space:nowrap;}
@@ -210,3 +214,34 @@
   .directory td:first-child {padding-bottom:.7rem; border-bottom:1px solid #e2ebee; margin-bottom:.4rem;}
   .directory summary {min-height:44px;}
 }
+
+.profile-actions,.skill-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.profile-actions{justify-content:space-between;margin:1rem 0}
+.portfolio .entry{border-bottom:1px solid #dae4ec;padding:1rem 0;margin-bottom:1rem}
+.portfolio .entry label{display:grid;align-content:start;gap:.35rem}
+.portfolio .entry input,.portfolio .entry select,.portfolio label select{width:100%;min-width:0}
+.future-calendar{display:flex;flex-wrap:wrap;gap:.3rem;color:#c4d6df;padding:.7rem .85rem;font-size:.92rem}
+.portal-rail{overflow-y:auto}
+.portal-rail nav a{overflow-wrap:anywhere}
+.portal-brand{font-size:clamp(.95rem,2vw,1.25rem);line-height:1.1}
+@media(max-width:800px){.portal-rail.open{max-height:calc(100dvh - 4rem)}}
+@media(max-width:480px){.portal-brand svg{display:none}.portal-brand{max-width:7rem}.portal-bar{gap:.4rem}}
+
+.extra-filters{grid-column:1/-1}
+.extra-filters summary{cursor:pointer;color:#105d86;font-weight:600}
+.extra-filters>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.8rem;margin-top:.8rem}
+.filter-actions{display:flex;align-items:end;flex-wrap:wrap;gap:.5rem}
+.filter-actions button{margin:0}
+.officer .cohort-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.officer .cohort-stats small{display:block;font-size:.82rem;margin-top:.4rem;color:#456175}
+.officer .training{margin-top:1.3rem}
+.officer .training summary{cursor:pointer;font-weight:650;color:#154765}
+.officer .pager,.officer .journey-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+.drive-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:end}
+.drive-form h2,.drive-form label:nth-of-type(n+3){grid-column:1/-1}
+.drive-form :is(input,textarea,label){box-sizing:border-box;min-width:0;width:100%}
+.drive-form textarea{resize:vertical}
+@media(max-width:900px){.officer .cohort-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.drive-form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.officer .cohort-stats article{padding:.7rem;overflow-wrap:anywhere}}
+.portal-content .cohort-stats article,.placement-workspace .filter-grid label{text-transform:none}
+@media(max-width:560px){.portal-content .filter-grid{grid-template-columns:minmax(0,1fr)}}
